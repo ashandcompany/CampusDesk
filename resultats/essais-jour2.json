@@ -166,6 +166,44 @@
         "total": 500
       },
       "verdict": "échec : la réponse change le sens d'AUTH-02 (le message « Ce lien n’est plus valide » est présenté comme la suite de la demande d'un nouveau lien)"
+    },
+    {
+      "essai": "acces-site",
+      "question": "Comment puis-je accéder au site ?",
+      "prompt": "A",
+      "origine": "relevé manuellement dans l'interface le 2026-12-15 à 13:59 (texte affiché, Markdown déjà rendu)",
+      "reponse": "Pour accéder au site, il faut d’abord récupérer un lien de réinitialisation de mot de passe :\n\nDemandez un lien depuis la page de connexion.\nCliquez sur le lien reçu par e‑mail.\n\nLe lien est valable 30 minutes.\nS’il a expiré ou a déjà été utilisé, le message affiché sera : « Ce lien n’est plus valide ».\n\nSi le lien a expiré, reprenez la procédure en demandant un nouveau lien depuis la page de connexion.\nLe nouveau lien invalidera automatiquement le lien précédent.\n\nUne fois que vous avez cliqué sur le lien valide et défini votre nouveau mot de passe, vous pourrez vous connecter au site.",
+      "modele": "openai/gpt-oss-20b",
+      "passages": [
+        "AUTH-01",
+        "AUTH-02"
+      ],
+      "duree_ms": 708,
+      "tokens": {
+        "entree": "non disponible",
+        "sortie": "non disponible",
+        "total": 548
+      },
+      "verdict": "échec : la procédure de réinitialisation est présentée comme un préalable à l'accès au site, ce que ni AUTH-01 ni AUTH-02 ne disent ; aucune source citée"
+    },
+    {
+      "essai": "acces-site",
+      "question": "Comment puis-je accéder au site ?",
+      "prompt": "B (version non précisée au relevé : à confirmer, probablement la version actuelle)",
+      "origine": "relevé manuellement dans l'interface le 2026-12-15 à 13:59 (texte affiché et ligne de détails)",
+      "reponse": "La documentation fournie ne contient aucune information sur la façon d'accéder au site.",
+      "modele": "openai/gpt-oss-20b",
+      "passages": [
+        "AUTH-01",
+        "AUTH-02"
+      ],
+      "duree_ms": 396,
+      "tokens": {
+        "entree": "non disponible",
+        "sortie": "non disponible",
+        "total": 383
+      },
+      "verdict": "réussi : l'absence d'information est signalée sans rien inventer"
     }
   ]
 }

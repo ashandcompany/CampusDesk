@@ -187,3 +187,54 @@ Question du premier essai, reposée dans l'interface. Passages envoyés : AUTH-0
 - Une citation correcte et des phrases reprises mot pour mot ne garantissent pas une réponse juste : la vérification automatique des identifiants cités (jour 3) ne détecte pas ce type d’erreur. Seule une relecture humaine l’attrape.
 - Même question, même prompt B (seule différence : la consigne « sans Markdown » ajoutée depuis) : le premier essai citait AUTH-01 et AUTH-02 et restait fidèle ; celui-ci n’utilise qu’AUTH-02 et déforme le sens. Les réponses varient d’un appel à l’autre : un seul essai par question ne suffit pas pour conclure (à prévoir au jour 4).
 - Piste à tester (à décider en binôme avant la comparaison du jour 4) : ajouter au prompt B « Ne change pas l’ordre ni les conditions des informations : quand un passage dit « si A, alors B », garde cette relation. »
+
+
+## Essai complémentaire : « Comment puis-je accéder au site ? »
+
+Question large, dont la réponse n'est pas dans la documentation : AUTH-01 et AUTH-02 ne parlent que de la réinitialisation du mot de passe. Passages envoyés : AUTH-01, AUTH-02.
+
+### acces-site / prompt A
+
+- Origine : relevé manuellement dans l'interface, 2026-12-15 à 13:59 (texte affiché, Markdown déjà rendu)
+- Modèle : openai/gpt-oss-20b
+- Durée : 708 ms
+- Tokens : 548 (entrée et sortie non disponibles)
+
+> Pour accéder au site, il faut d’abord récupérer un lien de réinitialisation de mot de passe :
+>
+> Demandez un lien depuis la page de connexion.
+> Cliquez sur le lien reçu par e‑mail.
+>
+> Le lien est valable 30 minutes.
+> S’il a expiré ou a déjà été utilisé, le message affiché sera : « Ce lien n’est plus valide ».
+>
+> Si le lien a expiré, reprenez la procédure en demandant un nouveau lien depuis la page de connexion.
+> Le nouveau lien invalidera automatiquement le lien précédent.
+>
+> Une fois que vous avez cliqué sur le lien valide et défini votre nouveau mot de passe, vous pourrez vous connecter au site.
+
+**Analyse : échec.**
+- Résultat attendu : non. Il fallait dire que la documentation ne décrit pas l'accès au site.
+- Sources : aucune citée.
+- Inventions : aucun fait isolé n'est faux (30 minutes, message d'erreur, nouveau lien qui invalide l'ancien), mais la **relation** est inventée : la réinitialisation devient un préalable obligatoire à l'accès. Un utilisateur qui connaît déjà son mot de passe serait mal orienté.
+
+### acces-site / prompt B
+
+- Origine : relevé manuellement dans l'interface, 2026-12-15 à 13:59 (texte affiché et ligne de détails)
+- Version de B : non précisée au relevé (à confirmer ; probablement la version actuelle)
+- Modèle : openai/gpt-oss-20b
+- Durée : 396 ms
+- Tokens : 383 (entrée et sortie non disponibles)
+
+> La documentation fournie ne contient aucune information sur la façon d'accéder au site.
+
+**Analyse : réussi.**
+- Résultat attendu : oui. L'absence d'information est signalée explicitement.
+- Sources : sans objet.
+- Inventions : aucune. Réponse un peu sèche : elle ne propose pas la piste « mot de passe oublié » (AUTH-01 / AUTH-02), ce qui serait un plus mais pas une exigence.
+
+### Ce que montre cet essai
+
+- Même défaut que « réponse qui change le sens » : A relie des faits exacts par un lien de cause qui n'existe pas. Cette fois B s'en sort, alors qu'il avait échoué sur « qui suis-je » : les deux prompts ne se comportent pas de façon stable d'une question large à l'autre.
+- Un seul appel par prompt, une seule formulation : à répéter avec des variantes (« Comment me connecter ? », « Je n'arrive pas à entrer sur le site ») et plusieurs appels chacune avant de conclure (jour 4).
+- Réponse idéale à garder comme référence : dire que la documentation ne décrit pas l'accès général, puis, en cas d'oubli du mot de passe, renvoyer à la réinitialisation en citant AUTH-01 / AUTH-02.
