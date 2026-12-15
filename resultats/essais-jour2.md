@@ -160,3 +160,30 @@ Question hors sujet, posée par hasard dans l'interface. Mêmes passages que les
 - Le risque restera au jour 3 : la recherche renverra toujours les trois passages les plus proches, même pour une question sans rapport avec CampusDesk.
 - Piste à tester : préciser dans B « si la question ne porte pas sur CampusDesk ou si aucun passage n’y répond directement, dis-le ». Le gpt-oss-20b n’étant pas déterministe, il faudra plusieurs essais pour conclure.
 - Un seul appel par prompt : ce résultat est un exemple, pas une mesure.
+
+
+## Essai complémentaire : une réponse qui change le sens
+
+Question du premier essai, reposée dans l'interface. Passages envoyés : AUTH-01, AUTH-02 (fixes au jour 2).
+
+### lien-sens-change
+
+- Origine : relevé manuellement dans l'interface, 2026-12-15 à 11:22 (texte affiché)
+- Prompt : non disponible (la ligne de détails n'a pas été relevée)
+- Modèle : non disponible
+- Durée : non disponible
+- Tokens : non disponible
+
+> Votre lien a expiré ou a déjà été utilisé. Demandez un nouveau lien depuis la page de connexion. Le message affiché sera « Ce lien n’est plus valide ». Sources : AUTH-02.
+
+**Analyse : échec.**
+- Résultat attendu : en apparence oui, mais le sens est faussé. AUTH-02 dit : *si* le lien a expiré ou a déjà été utilisé, *alors* le message « Ce lien n’est plus valide » s’affiche ; c’est ce que l’utilisateur voit déjà en cliquant sur l’ancien lien. La réponse place ce message **après** « Demandez un nouveau lien », au futur (« sera ») : on comprend que la nouvelle demande produira ce message d’erreur.
+- Sources : AUTH-02 est la bonne source et chaque morceau de phrase s’y trouve. AUTH-01 (30 minutes, un nouveau lien invalide le précédent) n’est pas utilisé, alors qu’il expliquerait la panne.
+- Inventions : aucun fait nouveau, mais une **relation inventée** entre deux faits exacts (l’ordre et la condition sont changés). Le critère « n’ajoute rien d’inventé » n’est donc pas respecté.
+- Autre point : « Votre lien a expiré » est affirmé, alors que le modèle ne peut que le supposer (le premier essai disait « probablement »).
+
+### Ce que montre cet essai
+
+- Une citation correcte et des phrases reprises mot pour mot ne garantissent pas une réponse juste : la vérification automatique des identifiants cités (jour 3) ne détecte pas ce type d’erreur. Seule une relecture humaine l’attrape.
+- Même question, même prompt par défaut : le premier essai citait AUTH-01 et AUTH-02 et restait fidèle ; celui-ci n’utilise qu’AUTH-02 et déforme le sens. Les réponses varient d’un appel à l’autre : un seul essai par question ne suffit pas pour conclure (à prévoir au jour 4).
+- Piste à tester (à décider en binôme avant la comparaison du jour 4) : ajouter au prompt B « Ne change pas l’ordre ni les conditions des informations : quand un passage dit « si A, alors B », garde cette relation. »

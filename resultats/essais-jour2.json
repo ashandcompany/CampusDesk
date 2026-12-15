@@ -147,6 +147,25 @@
         "sortie": 278,
         "total": 581
       }
+    },
+    {
+      "essai": "lien-sens-change",
+      "question": "Mon lien de réinitialisation ne fonctionne plus, que faire ?",
+      "prompt": "non disponible",
+      "origine": "relevé manuellement dans l'interface le 2026-12-15 à 11:22 (texte affiché)",
+      "reponse": "Votre lien a expiré ou a déjà été utilisé. Demandez un nouveau lien depuis la page de connexion. Le message affiché sera « Ce lien n’est plus valide ». Sources : AUTH-02.",
+      "modele": "non disponible",
+      "passages": [
+        "AUTH-01",
+        "AUTH-02"
+      ],
+      "duree_ms": "non disponible",
+      "tokens": {
+        "entree": "non disponible",
+        "sortie": "non disponible",
+        "total": "non disponible"
+      },
+      "verdict": "échec : la réponse change le sens d'AUTH-02 (le message « Ce lien n’est plus valide » est présenté comme la suite de la demande d'un nouveau lien)"
     }
   ]
 }
