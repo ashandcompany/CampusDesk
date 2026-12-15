@@ -10,7 +10,7 @@ Première version : un serveur Express envoie la question et les passages AUTH-0
     npm start                   # génère le CSS puis lance http://localhost:3000
     npm run watch:css           # (développement) régénère le CSS à chaque modification
     npm run essais              # compare les prompts A et B sur 3 questions
-    npm test                    # tests de l'affichage Markdown
+    npm test                    # tests de l'affichage Markdown et de assistant.mjs (sans appel API)
 
 `OPENAI_BASE_URL` est facultatif : vide, le SDK appelle l'API OpenAI ; renseigné, il appelle un fournisseur compatible (les essais du jour 2 ont tourné sur `openai/gpt-oss-20b` par ce biais, à faire valider par l'enseignant).
 
