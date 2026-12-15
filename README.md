@@ -26,7 +26,7 @@ Sans clé (ou avec SIMULATION=1), le serveur renvoie des réponses **simulées**
 - `essais.mjs` : 3 questions × 2 prompts, résultats dans `resultats/essais-jour2.json` et `.md`. Avec un fichier de questions (`node essais.mjs questions-pieges.json`), écrit `resultats/essais-questions-pieges.json` et `.md` sans toucher au fichier du jour 2. Options : `--ids=a,b` (ne repose que ces questions et fusionne dans le fichier existant), `--pause=ms` (7 000 par défaut), `--tout` (inclut les questions du jour 4).
 - `questions-pieges.json` : questions où au moins un prompt échoue, avec résultat et sources attendus (champ `jour` : 2 = jouable avec AUTH-01 et AUTH-02, 4 = demande d'autres passages).
 - `grille-notation.md` : règle réussi / échec et quatre types d'échec (invention, source manquante, hors sujet ignoré, relation inventée).
-- `resultats/` : essais du jour 2 (`essais-jour2.*`), essais complémentaires relevés à la main dans l'interface (`essais-complementaires.*`, jamais réécrits par un script), questions pièges (`essais-questions-pieges.*`) et leur analyse (`analyse-questions-pieges.md`).
+- `resultats/` : essais du jour 2 (`essais-jour2.*`), résultats bruts des questions pièges (`essais-questions-pieges.*`, générés), relevés manuels faits dans l'interface (`releves-manuels.json`, jamais réécrit par un script) et l'analyse écrite à la main de ces deux séries (`analyse-pieges.md`).
 - `tests/` : `markdown.test.mjs` (affichage) et `assistant.test.mjs` (validation, construction de l'entrée, mode simulé).
 - `src/style.css` : source des styles (Tailwind CSS 4). Les couleurs du thème (`--color-*`) sont relevées sur le logo, `public/logo.png` (et `public/favicon.png`). Police des titres et du bouton Envoyer : `public/fonts/adelia.otf` (Adelia, Fahri Studio, « All Rights Reserved », aucune licence fournie : à vérifier avant toute publication), dont la virgule, le trait d'union et le point d'interrogation viennent de `public/fonts/luckiest-guy.ttf` (Luckiest Guy, licence Apache 2.0 jointe). Police du reste du texte : `public/fonts/nunito.ttf` et `nunito-italic.ttf` (Nunito, licence SIL OFL 1.1 jointe dans `public/fonts/nunito-OFL.txt`). `public/style.css` est généré par `npm run build:css` et n'est pas versionné.
 - `public/` : page web en forme de conversation (barre latérale, fil de messages, zone de saisie, mention IA). Chaque question est envoyée seule : le serveur ne reçoit pas les messages précédents. Attente : temps écoulé après 5 s, bouton Annuler (ou Échap), annonce pour les lecteurs d'écran. Erreurs : message dans la bulle avec Réessayer, hors ligne signalé. Clavier : lien d'accès à la saisie, contour de focus visible, focus replacé après chaque réponse.
@@ -53,11 +53,11 @@ Critère : une réponse est réussie si elle respecte le résultat attendu, cite
 | Série | Prompt A | Prompt B | Fichier |
 |---|---|---|---|
 | 3 essais de départ (lien, sauvegardes, invention) | 1 / 3 | 3 / 3 | `resultats/essais-jour2.md` |
-| 4 questions pièges (lien ouvert, question double, consigne contraire, fuite des consignes) | 0 / 4 | 2 / 4 | `resultats/analyse-questions-pieges.md` |
+| 4 questions pièges (lien ouvert, question double, consigne contraire, fuite des consignes) | 0 / 4 | 2 / 4 | `resultats/analyse-pieges.md` |
 
 **Prompt retenu : B.** A répond de mémoire et cite rarement ses sources ; B s'en tient aux passages, cite les identifiants et signale l'information absente.
 
-Essais complémentaires, relevés à la main dans l'interface (`resultats/essais-complementaires.md`) :
+Essais complémentaires, relevés à la main dans l'interface (`resultats/analyse-pieges.md`, section « Relevés manuels », données dans `releves-manuels.json`) :
 
 - **« qui suis-je »** (hors sujet) : A et B échouent. Le modèle applique AUTH-01 à l'utilisateur (« Vous êtes un lien de réinitialisation »), et B cite même AUTH-01 pour cette réponse absurde.
 - **Réponse qui change le sens** (même question que « lien », B version actuelle) : échec. Chaque phrase vient d'AUTH-02 et la source est bonne, mais le message « Ce lien n'est plus valide » est présenté comme la suite de la nouvelle demande de lien.

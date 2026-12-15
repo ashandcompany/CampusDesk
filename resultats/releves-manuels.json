@@ -1,5 +1,5 @@
 {
-  "note": "Relevés manuels dans l'interface (ou appels API ponctuels), le 2026-12-15. Fichier écrit à la main : aucun script ne le réécrit. Passages envoyés : AUTH-01, AUTH-02. Modèle : openai/gpt-oss-20b.",
+  "note": "Relevés manuels dans l'interface (ou appels API ponctuels), le 2026-12-15. Fichier écrit à la main : aucun script ne le réécrit. Verdicts et commentaires : analyse-pieges.md. Passages envoyés : AUTH-01, AUTH-02. Modèle : openai/gpt-oss-20b.",
   "essais_complementaires": [
     {
       "essai": "qui-suis-je",
