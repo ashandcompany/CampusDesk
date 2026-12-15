@@ -18,12 +18,12 @@ let enCours = false
 
 // Classes de la bulle de l'assistant selon son état.
 // Fond, contour et ombre sont choisis par état : deux classes concurrentes (bg-*, shadow-*) ne se combinent pas.
-const BULLE = "contenu rounded-3xl rounded-tl-lg border-2 px-4 py-3 text-sm"
+const BULLE = "contenu rounded-3xl rounded-tl-lg border px-4 py-3 text-sm"
 const STYLES = {
   // Pendant l'attente, pas de bulle : un indicateur et un texte, comme sur la maquette.
   attente: "contenu flex items-center gap-2.5 py-2 text-sm font-medium text-slate-700",
-  reponse: `${BULLE} border-vert bg-white shadow-autocollant prose prose-sm prose-slate max-w-none prose-p:my-1.5 prose-ul:my-1.5 prose-ol:my-1.5 prose-li:my-0.5 prose-headings:mt-3 prose-headings:mb-1.5 prose-strong:text-slate-900 prose-li:marker:text-vert [&>:first-child]:mt-0 [&>:last-child]:mb-0`,
-  erreur: `${BULLE} border-red-700 bg-red-50 text-red-800 shadow-[2px_2px_0_rgb(185_28_28/0.2)]`
+  reponse: `${BULLE} border-vert/15 bg-white shadow-autocollant prose prose-sm prose-slate max-w-none prose-p:my-1.5 prose-ul:my-1.5 prose-ol:my-1.5 prose-li:my-0.5 prose-headings:mt-3 prose-headings:mb-1.5 prose-strong:text-slate-900 prose-li:marker:text-vert [&>:first-child]:mt-0 [&>:last-child]:mb-0`,
+  erreur: `${BULLE} border-red-200 bg-red-50 text-red-800 shadow-[2px_2px_0_rgb(185_28_28/0.2)]`
 }
 
 function indicateurChargement() {

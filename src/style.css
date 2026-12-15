@@ -46,10 +46,10 @@
 /* La mise en page utilise les classes utilitaires de Tailwind directement dans
    public/index.html et public/app.js. Seuls les éléments réutilisés ou
    difficiles à exprimer en classes ont une classe à eux. */
-/* Contour épais, comme le trait du dessin.
+/* Contour fin et pâle, couleur du trait du dessin.
    Déclarés avec @utility pour pouvoir les combiner aux autres classes et les réutiliser avec @apply. */
 @utility autocollant {
-  @apply border-2 border-vert;
+  @apply border border-vert/15;
 }
 /* Effet « on appuie sur le bouton » : léger décalage au clic */
 @utility enfoncable {
@@ -77,21 +77,21 @@
 
   /* Logo rond (barre latérale, accueil, avatar de l'assistant) */
   .logo {
-    @apply rounded-full border-2 border-vert object-cover;
+    @apply rounded-full object-cover;
   }
 
   .bulle-utilisateur {
-    @apply border-2 border-vert-fonce bg-gradient-to-br from-vert to-vert-fonce text-white shadow-autocollant;
+    @apply bg-gradient-to-br from-vert to-vert-fonce text-white shadow-autocollant;
   }
 
   .bouton-principal {
-    @apply enfoncable inline-flex items-center gap-2 rounded-full border-2 border-vert-fonce bg-gradient-to-br
+    @apply enfoncable inline-flex items-center gap-2 rounded-full bg-gradient-to-br
       from-vert to-vert-fonce px-5 py-2 text-sm font-semibold text-white
       hover:brightness-110 disabled:cursor-wait disabled:opacity-50 disabled:translate-none;
   }
 
   .puce {
-    @apply inline-flex items-center gap-1.5 rounded-full border-2 border-vert bg-white px-3 py-1.5 text-xs
+    @apply inline-flex items-center gap-1.5 rounded-full border border-vert/20 bg-white px-3 py-1.5 text-xs
       font-semibold text-slate-700;
   }
 
