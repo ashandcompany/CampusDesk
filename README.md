@@ -23,7 +23,7 @@ Sans clé (ou avec SIMULATION=1), le serveur renvoie des réponses **simulées**
 - `passages.mjs` : AUTH-01 et AUTH-02 en dur (remplacés par `corpus.json` et la recherche au jour 3).
 - `prompts.mjs` : prompts A et B.
 - `essais.mjs` : 3 questions × 2 prompts, résultats dans `resultats/essais-jour2.json` et `.md`.
-- `src/style.css` : source des styles (Tailwind CSS 4). `public/style.css` est généré par `npm run build:css` et n'est pas versionné.
+- `src/style.css` : source des styles (Tailwind CSS 4). Les couleurs du thème (`--color-*`) sont relevées sur le logo, `public/logo.png` (et `public/favicon.png`). `public/style.css` est généré par `npm run build:css` et n'est pas versionné.
 - `public/` : page web en forme de conversation (barre latérale, fil de messages, zone de saisie, mention IA). Chaque question est envoyée seule : le serveur ne reçoit pas les messages précédents.
 - `public/markdown.js` : affiche le Markdown de la réponse en créant les éléments un par un (`createElement` + `textContent`, jamais `innerHTML`) : le HTML écrit par le modèle reste du texte et les liens ne sont pas cliquables. Sous-ensemble géré : paragraphes, titres, listes simples, citations, code, gras, italique. Tests dans `tests/markdown.test.mjs`.
 

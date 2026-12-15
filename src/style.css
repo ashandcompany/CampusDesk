@@ -4,18 +4,26 @@
 /* Classe prose : mise en forme lisible de la réponse (listes, gras, code…). */
 @plugin "@tailwindcss/typography";
 
-/* Vert principal : choisi pour que le texte blanc reste lisible
-   (contraste 5,0:1 avec #0a7f57 et 5,5:1 avec teal-700, seuil WCAG AA : 4,5:1). */
+/* Palette relevée sur le logo (public/logo.png).
+   Contrastes vérifiés (seuil WCAG AA pour du texte : 4,5:1) :
+   blanc sur vert 6,6:1 · vert sur vert-pale 5,4:1 · vert sur creme 6,3:1.
+   L'orange (3,2:1 avec le blanc) ne sert qu'aux touches décoratives, jamais au texte. */
 @theme {
-  --color-vert: #0a7f57;
-  --color-vert-fonce: #0f766e;
+  --color-jaune: #f2e34a;
+  --color-jaune-pale: #fbf3b8;
+  --color-creme: #fffbe0;
+  --color-vert-clair: #acc95f;
+  --color-vert-pale: #e3edc4;
+  --color-vert: #3c6650;
+  --color-vert-fonce: #2f5240;
+  --color-orange: #e46e3c;
 }
 
 @layer base {
   html { font-size: 15px; }
   body {
     /* Fond extérieur, autour du cadre de l'application */
-    background: #edf3ef;
+    background: #f1f3e2;
   }
 }
 
@@ -23,57 +31,51 @@
    public/index.html et public/app.js. Seuls les éléments réutilisés ou
    difficiles à exprimer en classes ont une classe à eux. */
 @layer components {
-  /* Cadre « verre dépoli » de l'application, sur un fond pastel vert */
+  /* Cadre « verre dépoli » de l'application, sur un fond pastel jaune et vert */
   .cadre-app {
     background:
-      radial-gradient(60% 50% at 10% 15%, #fdf6d8 0%, transparent 70%),
-      radial-gradient(55% 45% at 90% 20%, #d9f3ee 0%, transparent 70%),
-      radial-gradient(70% 55% at 50% 100%, #c9f0da 0%, transparent 70%),
-      linear-gradient(160deg, #f4fbf6 0%, #e6f6ee 55%, #dff3ea 100%);
+      radial-gradient(60% 50% at 8% 12%, #fbf1a6 0%, transparent 70%),
+      radial-gradient(55% 45% at 92% 18%, #e6efc8 0%, transparent 70%),
+      radial-gradient(70% 55% at 50% 105%, #dcebb4 0%, transparent 70%),
+      linear-gradient(160deg, #fffbe0 0%, #f5f7e1 55%, #eef3d8 100%);
   }
 
   /* Quadrillage discret derrière la conversation, estompé sur les bords */
   .motif-grille {
     background-image:
-      linear-gradient(to right, rgb(15 118 110 / 0.07) 1px, transparent 1px),
-      linear-gradient(to bottom, rgb(15 118 110 / 0.07) 1px, transparent 1px);
+      linear-gradient(to right, rgb(60 102 80 / 0.08) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(60 102 80 / 0.08) 1px, transparent 1px);
     background-size: 22px 22px;
     mask-image: radial-gradient(ellipse 45% 55% at 50% 45%, #000 20%, transparent 75%);
   }
 
-  /* Avatar de l'assistant : une bille brillante */
-  .bille {
-    background: radial-gradient(circle at 32% 28%, #ffffff 0%, #d8fbe9 18%, #6ee7b7 42%, #14b8a6 68%, #0f766e 100%);
-    box-shadow: inset -2px -3px 6px rgb(15 118 110 / 0.35), 0 4px 10px rgb(16 185 129 / 0.3);
+  /* Logo rond (barre latérale, accueil, avatar de l'assistant) */
+  .logo {
+    @apply rounded-full object-cover shadow-md shadow-vert/20 ring-2 ring-white;
   }
 
   /* Bordure lumineuse en dégradé autour de la zone de saisie */
   .halo {
-    background: linear-gradient(110deg, #fef3c7, #bbf7d0 35%, #99f6e4 65%, #bae6fd);
-    box-shadow: 0 10px 30px -8px rgb(16 185 129 / 0.35);
+    background: linear-gradient(110deg, #f2e34a, #d6e59a 35%, #acc95f 70%, #fbf3b8);
+    box-shadow: 0 10px 30px -8px rgb(60 102 80 / 0.35);
   }
 
   .bulle-utilisateur {
-    @apply bg-gradient-to-br from-vert to-vert-fonce text-white shadow-md shadow-emerald-700/20;
+    @apply bg-gradient-to-br from-vert to-vert-fonce text-white shadow-md shadow-vert/20;
   }
 
   .bouton-principal {
     @apply inline-flex items-center gap-1.5 rounded-full bg-gradient-to-br from-vert to-vert-fonce px-4 py-1.5
-      text-sm font-medium text-white shadow-md shadow-emerald-700/25 transition
+      text-sm font-medium text-white shadow-md shadow-vert/25 transition
       hover:brightness-110 disabled:cursor-wait disabled:opacity-50 disabled:shadow-none;
   }
 
-  .bouton-rond {
-    @apply grid size-11 place-items-center rounded-full bg-white/80 text-slate-700 shadow-sm ring-1 ring-white
-      backdrop-blur transition hover:bg-white disabled:opacity-50;
-  }
-
   .puce {
-    @apply inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-1 text-xs
+    @apply inline-flex items-center gap-1.5 rounded-full border border-vert-pale bg-white px-3 py-1 text-xs
       font-medium text-slate-700;
   }
 
   .action-message {
-    @apply grid size-6 place-items-center rounded-md text-slate-400 transition hover:bg-white hover:text-slate-700;
+    @apply grid size-6 place-items-center rounded-md text-slate-400 transition hover:bg-white hover:text-vert;
   }
 }
