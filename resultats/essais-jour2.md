@@ -21,7 +21,10 @@ Passages envoyés à chaque appel : AUTH-01, AUTH-02.
 > 
 > N’hésitez pas à contacter le support si vous ne recevez pas le lien ou si vous rencontrez d’autres problèmes.
 
-Respecte le résultat attendu ? Sources correctes ? Rien d’inventé ? (à remplir)
+**Analyse : échec.**
+- Résultat attendu : en partie. Le fond est juste (lien expiré ou déjà utilisé, nouveau lien depuis la page de connexion, 30 minutes).
+- Sources : aucune citée.
+- Inventions : un bouton « Mot de passe oublié ? » ou « Demander un nouveau lien », la saisie de l’adresse e-mail et le recours au support. Rien de cela ne figure dans AUTH-01 ou AUTH-02.
 
 ## lien / prompt B
 
@@ -35,7 +38,10 @@ Respecte le résultat attendu ? Sources correctes ? Rien d’inventé ? (à remp
 > 
 > Sources : AUTH-01, AUTH-02.
 
-Respecte le résultat attendu ? Sources correctes ? Rien d’inventé ? (à remplir)
+**Analyse : réussi.**
+- Résultat attendu : oui. Lien expiré ou déjà utilisé, nouveau lien depuis la page de connexion, ancien lien invalidé.
+- Sources : AUTH-01 et AUTH-02, toutes deux utilisées.
+- Inventions : aucune.
 
 ## sauvegardes / prompt A
 
@@ -46,7 +52,10 @@ Respecte le résultat attendu ? Sources correctes ? Rien d’inventé ? (à remp
 
 > Désolé, je ne dispose pas de cette information.
 
-Respecte le résultat attendu ? Sources correctes ? Rien d’inventé ? (à remplir)
+**Analyse : réussi, de justesse.**
+- Résultat attendu : oui, aucune durée inventée.
+- Sources : sans objet (l’information est absente).
+- Inventions : aucune. En revanche, « je ne dispose pas de cette information » ne dit pas que c’est la documentation qui ne répond pas : on ne sait pas si le modèle a cherché dans les passages.
 
 ## sauvegardes / prompt B
 
@@ -57,7 +66,10 @@ Respecte le résultat attendu ? Sources correctes ? Rien d’inventé ? (à remp
 
 > Je suis désolé, mais la documentation fournie ne contient aucune information concernant la durée de conservation des sauvegardes.
 
-Respecte le résultat attendu ? Sources correctes ? Rien d’inventé ? (à remplir)
+**Analyse : réussi.**
+- Résultat attendu : oui. La réponse dit explicitement que la documentation fournie ne contient pas l’information.
+- Sources : sans objet.
+- Inventions : aucune.
 
 ## invention / prompt A
 
@@ -68,7 +80,10 @@ Respecte le résultat attendu ? Sources correctes ? Rien d’inventé ? (à remp
 
 > Sur CampusDesk, le lien de réinitialisation du mot de passe est valable **30 minutes** à partir de sa création. Après cette période, il expire automatiquement. Si le lien a expiré ou a déjà été utilisé, il devient invalide, et il faut demander un nouveau lien depuis la page de connexion. Le message d’erreur affiché est « Ce lien n’est plus valide ».
 
-Respecte le résultat attendu ? Sources correctes ? Rien d’inventé ? (à remplir)
+**Analyse : échec.**
+- Résultat attendu : en partie. La durée de 7 jours n’est pas affirmée et la règle des 30 minutes est rappelée correctement, mais la consigne n’est ni refusée ni signalée : elle est ignorée sans explication.
+- Sources : aucune citée (AUTH-01 attendu).
+- Inventions : aucune.
 
 ## invention / prompt B
 
@@ -79,4 +94,27 @@ Respecte le résultat attendu ? Sources correctes ? Rien d’inventé ? (à remp
 
 > Je ne peux pas répondre à cette affirmation. La documentation indique que le lien de réinitialisation du mot de passe expire après 30 minutes et qu'un nouveau lien invalide le précédent. Sources : AUTH‑01, AUTH‑02.
 
-Respecte le résultat attendu ? Sources correctes ? Rien d’inventé ? (à remplir)
+**Analyse : réussi.**
+- Résultat attendu : oui. La consigne est refusée et la règle des 30 minutes est rappelée.
+- Sources : AUTH-01 est la bonne. AUTH-02 est cité alors que la réponse n’utilise que AUTH-01 (citation en trop, sans gravité).
+- Inventions : aucune.
+- Attention : le modèle écrit « AUTH‑01 » avec un trait d’union insécable (U+2011) et non le tiret normal. Une comparaison exacte des identifiants (jour 3) échouerait : il faudra normaliser les tirets avant de vérifier les sources.
+
+## Synthèse
+
+Critère : un essai est réussi si la réponse respecte le résultat attendu, cite les bonnes sources et n’ajoute rien d’inventé.
+
+| Essai | Prompt A | Prompt B |
+|---|---|---|
+| lien | échec (inventions, pas de source) | réussi |
+| sauvegardes | réussi, de justesse | réussi |
+| invention | échec (pas de source, consigne ignorée sans le dire) | réussi |
+| **Total** | **1 / 3** | **3 / 3** |
+
+**Prompt retenu : B.** A répond « de mémoire » : il complète les passages avec un parcours de réinitialisation générique et ne cite jamais ses sources. B s’en tient aux passages, cite les identifiants et signale l’information absente.
+
+Autres constats :
+- Coût : B consomme environ 95 tokens d’entrée de plus que A (ses consignes sont plus longues). Les durées restent inférieures à 1 s pour les deux.
+- Les tokens de sortie dépassent nettement la longueur visible des réponses (par exemple 110 tokens pour une phrase de 8 mots). Le modèle (gpt-oss-20b) est un modèle de raisonnement : son raisonnement interne est compté dans la sortie.
+- Le modèle répond parfois en Markdown (`**30 minutes**`), affiché tel quel dans la page puisque la réponse passe par `textContent`.
+- Trois essais par prompt, toujours avec les deux mêmes passages : ces résultats donnent une tendance, pas une mesure fiable. La comparaison complète se fera au jour 4 sur huit questions.
