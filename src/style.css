@@ -6,15 +6,33 @@
 
 /* Police « Crafty Girls » (Tart Workshop, licence Apache 2.0 : public/fonts/crafty-girls-LICENSE.txt).
    Elle contient tous les caractères du français. Écriture manuscrite : réservée aux titres et
-   aux boutons, les questions et les réponses gardent une police plus lisible. */
+   aux boutons ; les questions et les réponses utilisent Nunito, plus lisible. */
 @font-face {
   font-family: "Crafty Girls";
   src: url("/fonts/crafty-girls.ttf") format("truetype");
   font-display: swap;
 }
 
+/* Police « Nunito » (licence SIL OFL 1.1 : public/fonts/nunito-OFL.txt) pour tout le reste du texte :
+   arrondie mais lisible sur des paragraphes entiers. Fichiers « variables » : une seule
+   police couvre toutes les graisses (200 à 1000), plus une pour l'italique. */
+@font-face {
+  font-family: "Nunito";
+  src: url("/fonts/nunito.ttf") format("truetype");
+  font-weight: 200 1000;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Nunito";
+  src: url("/fonts/nunito-italic.ttf") format("truetype");
+  font-weight: 200 1000;
+  font-style: italic;
+  font-display: swap;
+}
+
 @theme {
-  --font-sans: ui-rounded, "Segoe UI", system-ui, sans-serif;
+  --font-sans: "Nunito", ui-rounded, "Segoe UI", system-ui, sans-serif;
   --font-mignon: "Crafty Girls", ui-rounded, "Segoe UI", system-ui, sans-serif;
 
   /* Ombre discrète, franche et sans flou, réservée aux bulles et à la zone de saisie */
