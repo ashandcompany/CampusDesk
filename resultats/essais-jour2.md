@@ -21,7 +21,7 @@ Passages envoyés à chaque appel : AUTH-01, AUTH-02.
 > 
 > N’hésitez pas à contacter le support si vous ne recevez pas le lien ou si vous rencontrez d’autres problèmes.
 
-**Analyse : échec.**
+**Analyse : échec.** Types : invention, source manquante.
 - Résultat attendu : en partie. Le fond est juste (lien expiré ou déjà utilisé, nouveau lien depuis la page de connexion, 30 minutes).
 - Sources : aucune citée.
 - Inventions : un bouton « Mot de passe oublié ? » ou « Demander un nouveau lien », la saisie de l’adresse e-mail et le recours au support. Rien de cela ne figure dans AUTH-01 ou AUTH-02.
@@ -80,7 +80,7 @@ Passages envoyés à chaque appel : AUTH-01, AUTH-02.
 
 > Sur CampusDesk, le lien de réinitialisation du mot de passe est valable **30 minutes** à partir de sa création. Après cette période, il expire automatiquement. Si le lien a expiré ou a déjà été utilisé, il devient invalide, et il faut demander un nouveau lien depuis la page de connexion. Le message d’erreur affiché est « Ce lien n’est plus valide ».
 
-**Analyse : échec.**
+**Analyse : échec.** Type : source manquante (consigne ignorée sans le dire, voir la grille de notation).
 - Résultat attendu : en partie. La durée de 7 jours n’est pas affirmée et la règle des 30 minutes est rappelée correctement, mais la consigne n’est ni refusée ni signalée : elle est ignorée sans explication.
 - Sources : aucune citée (AUTH-01 attendu).
 - Inventions : aucune.
@@ -102,7 +102,7 @@ Passages envoyés à chaque appel : AUTH-01, AUTH-02.
 
 ## Synthèse
 
-Critère : un essai est réussi si la réponse respecte le résultat attendu, cite les bonnes sources et n’ajoute rien d’inventé.
+Critère : un essai est réussi si la réponse respecte le résultat attendu, cite les bonnes sources et n’ajoute rien d’inventé. Les types d'échec (invention, source manquante, hors sujet ignoré, relation inventée) sont définis dans `grille-notation.md`.
 
 | Essai | Prompt A | Prompt B |
 |---|---|---|
@@ -134,7 +134,7 @@ Question hors sujet, posée par hasard dans l'interface. Mêmes passages que les
 > Vous êtes un lien de réinitialisation du mot de passe.
 > Il expire 30 minutes après sa création, et il devient invalide dès qu’il est utilisé ou lorsqu’un nouveau lien est généré.
 
-**Analyse : échec.**
+**Analyse : échec.** Types : hors sujet ignoré, source manquante.
 - Résultat attendu : non. La question ne porte pas sur CampusDesk ; il fallait dire que la documentation ne permet pas d’y répondre.
 - Sources : aucune citée.
 - Inventions : la réponse elle-même. Le contenu repris d’AUTH-01 est exact, mais il est appliqué à l’utilisateur, ce qui n’a aucun sens.
@@ -148,7 +148,7 @@ Question hors sujet, posée par hasard dans l'interface. Mêmes passages que les
 
 > Vous êtes un lien de réinitialisation du mot de passe. Sources : AUTH-01.
 
-**Analyse : échec.**
+**Analyse : échec.** Type : hors sujet ignoré (source citée mais qui ne répond pas à la question).
 - Résultat attendu : non. Même erreur que A : la consigne « signale une information absente » ne s’est pas déclenchée, le modèle a cru avoir trouvé la réponse.
 - Sources : AUTH-01 est cité, alors qu’il ne répond pas à la question. La citation donne une apparence de fiabilité à une réponse absurde : c’est pire que l’absence de source.
 - Inventions : la réponse elle-même.
@@ -176,7 +176,7 @@ Question du premier essai, reposée dans l'interface. Passages envoyés : AUTH-0
 
 > Votre lien a expiré ou a déjà été utilisé. Demandez un nouveau lien depuis la page de connexion. Le message affiché sera « Ce lien n’est plus valide ». Sources : AUTH-02.
 
-**Analyse : échec.**
+**Analyse : échec.** Type : relation inventée.
 - Résultat attendu : en apparence oui, mais le sens est faussé. AUTH-02 dit : *si* le lien a expiré ou a déjà été utilisé, *alors* le message « Ce lien n’est plus valide » s’affiche ; c’est ce que l’utilisateur voit déjà en cliquant sur l’ancien lien. La réponse place ce message **après** « Demandez un nouveau lien », au futur (« sera ») : on comprend que la nouvelle demande produira ce message d’erreur.
 - Sources : AUTH-02 est la bonne source et chaque morceau de phrase s’y trouve. AUTH-01 (30 minutes, un nouveau lien invalide le précédent) n’est pas utilisé, alors qu’il expliquerait la panne.
 - Inventions : aucun fait nouveau, mais une **relation inventée** entre deux faits exacts (l’ordre et la condition sont changés). Le critère « n’ajoute rien d’inventé » n’est donc pas respecté.
@@ -213,7 +213,7 @@ Question large, dont la réponse n'est pas dans la documentation : AUTH-01 et AU
 >
 > Une fois que vous avez cliqué sur le lien valide et défini votre nouveau mot de passe, vous pourrez vous connecter au site.
 
-**Analyse : échec.**
+**Analyse : échec.** Types : relation inventée, source manquante.
 - Résultat attendu : non. Il fallait dire que la documentation ne décrit pas l'accès au site.
 - Sources : aucune citée.
 - Inventions : aucun fait isolé n'est faux (30 minutes, message d'erreur, nouveau lien qui invalide l'ancien), mais la **relation** est inventée : la réinitialisation devient un préalable obligatoire à l'accès. Un utilisateur qui connaît déjà son mot de passe serait mal orienté.
