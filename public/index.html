@@ -44,7 +44,12 @@
       <main id="fil" class="relative flex-1 overflow-y-auto">
         <div id="messages" class="mx-auto flex max-w-2xl flex-col gap-7 px-4 py-8" aria-live="polite">
           <div id="accueil" class="mt-12 flex flex-col items-center gap-4 text-center">
-            <img src="logo.png" alt="" class="logo size-24">
+            <!-- Logo de l'accueil : deux paupières posées sur les yeux clignent de temps en temps -->
+            <div class="relative size-24">
+              <img src="logo.png" alt="" class="logo size-24">
+              <span class="paupiere motion-safe:animate-cligne" style="left:25.4%;top:22.3%;width:12.5%;height:14.8%" aria-hidden="true"></span>
+              <span class="paupiere motion-safe:animate-cligne" style="left:48.4%;top:14.1%;width:12.9%;height:14.8%" aria-hidden="true"></span>
+            </div>
             <div>
               <p class="mb-2 font-titre text-xl leading-snug text-vert sm:text-2xl">Bonjour, comment puis-je vous aider ?</p>
               <p class="mt-1 text-sm text-slate-500">
@@ -96,15 +101,15 @@
 
   <!-- Modèles de messages, clonés par app.js -->
   <template id="modele-utilisateur">
-    <div class="flex flex-col items-end gap-1.5">
+    <div class="flex origin-bottom-right flex-col items-end gap-1.5 motion-safe:animate-pop">
       <p class="texte bulle-utilisateur max-w-[80%] whitespace-pre-wrap rounded-3xl rounded-br-lg px-4 py-2.5 text-sm"></p>
       <span class="heure text-[11px] text-slate-500"></span>
     </div>
   </template>
 
   <template id="modele-assistant">
-    <div class="flex items-start gap-3">
-      <img src="logo.png" alt="" class="logo mt-0.5 size-9 shrink-0">
+    <div class="flex origin-top-left items-start gap-3 motion-safe:animate-pop">
+      <img src="logo.png" alt="" class="avatar logo mt-0.5 size-9 shrink-0">
       <div class="flex min-w-0 max-w-[85%] flex-col gap-1.5">
         <div class="contenu"></div>
         <div class="flex items-center gap-3 text-[11px] text-slate-500">

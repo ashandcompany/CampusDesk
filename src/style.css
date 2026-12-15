@@ -58,6 +58,40 @@
   --color-vert: #3c6650;
   --color-vert-fonce: #2f5240;
   --color-orange: #e46e3c;
+
+  /* Animations. Toujours utilisées avec la variante motion-safe: : elles sont coupées
+     si l'utilisateur a demandé à son système de réduire les animations. */
+  --animate-sautille: sautille 0.7s ease-in-out infinite;
+  --animate-rebond: rebond 0.5s ease-out;
+  --animate-pop: pop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  --animate-cligne: cligne 5s ease-in-out infinite;
+
+  /* La grenouille sautille pendant le chargement */
+  @keyframes sautille {
+    0%, 100% { translate: 0 0; scale: 1 1; }
+    30% { translate: 0 -7px; scale: 0.94 1.06; }
+    55% { translate: 0 0; scale: 1.08 0.92; }
+    70% { scale: 1 1; }
+  }
+  /* Petit rebond quand la réponse arrive */
+  @keyframes rebond {
+    0% { scale: 1; }
+    30% { scale: 1.18; }
+    55% { scale: 0.94; }
+    80% { scale: 1.04; }
+    100% { scale: 1; }
+  }
+  /* Apparition des messages : léger agrandissement et rebond */
+  @keyframes pop {
+    0% { opacity: 0; scale: 0.85; }
+    60% { opacity: 1; scale: 1.03; }
+    100% { opacity: 1; scale: 1; }
+  }
+  /* Paupière : ouverte (écrasée à 0) presque tout le temps, fermée un instant */
+  @keyframes cligne {
+    0%, 90%, 100% { scale: 1 0; }
+    94% { scale: 1 1; }
+  }
 }
 
 @layer base {
@@ -81,9 +115,20 @@
   text-shadow: 2px 2px 0 #f2e34a;
 }
 
-/* Effet « on appuie sur le bouton » : léger décalage au clic */
+/* Effet « on appuie sur le bouton » : il rétrécit un peu au clic */
 @utility enfoncable {
-  @apply transition-[translate] duration-100 active:translate-x-px active:translate-y-px;
+  @apply motion-safe:transition-[scale] motion-safe:duration-100 motion-safe:active:scale-95;
+}
+
+/* Paupière posée sur un œil du logo (accueil) : vert du corps, trait foncé en bas
+   pour dessiner l'œil fermé. Position et taille en % de l'image, mesurées sur logo.png. */
+@utility paupiere {
+  position: absolute;
+  border-radius: 9999px;
+  background: #acc95f;
+  border-bottom: 2.5px solid #3c6650;
+  transform-origin: top;
+  scale: 1 0;
 }
 
 @layer components {
@@ -141,7 +186,7 @@
   .bouton-principal {
     @apply enfoncable inline-flex items-center gap-2 rounded-full bg-gradient-to-br
       from-vert to-vert-fonce px-5 py-2 text-sm font-semibold text-white
-      hover:brightness-110 disabled:cursor-wait disabled:opacity-50 disabled:translate-none;
+      hover:brightness-110 disabled:cursor-wait disabled:opacity-50;
   }
 
   .puce {
@@ -150,6 +195,6 @@
   }
 
   .action-message {
-    @apply grid size-6 place-items-center rounded-md text-slate-400 transition hover:bg-white hover:text-vert;
+    @apply enfoncable grid size-6 place-items-center rounded-md text-slate-400 transition hover:bg-white hover:text-vert;
   }
 }

@@ -20,17 +20,21 @@ let enCours = false
 // Fond, contour et ombre sont choisis par état : deux classes concurrentes (bg-*, shadow-*) ne se combinent pas.
 const BULLE = "contenu rounded-3xl rounded-tl-lg border px-4 py-3 text-sm"
 const STYLES = {
-  // Pendant l'attente, pas de bulle : un indicateur et un texte, comme sur la maquette.
+  // Pendant l’attente, pas de bulle : le texte seul, la grenouille de l’avatar sautille à côté.
   attente: "contenu flex items-center gap-2.5 py-2 text-sm font-medium text-slate-700",
   reponse: `${BULLE} queue-assistant joues border-vert/15 bg-white shadow-autocollant prose prose-sm prose-slate max-w-none prose-p:my-1.5 prose-ul:my-1.5 prose-ol:my-1.5 prose-li:my-0.5 prose-headings:mt-3 prose-headings:mb-1.5 prose-strong:text-slate-900 prose-li:marker:text-vert [&>:first-child]:mt-0 [&>:last-child]:mb-0`,
   erreur: `${BULLE} queue-assistant border-red-200 bg-red-50 text-red-800 shadow-[2px_2px_0_rgb(185_28_28/0.2)]`
 }
 
-function indicateurChargement() {
-  const rond = document.createElement("span")
-  rond.className = "size-4 shrink-0 rounded-full border-2 border-vert-pale border-t-orange motion-safe:animate-spin"
-  rond.setAttribute("aria-hidden", "true")
-  return rond
+// Animations de l'avatar (coupées si l'utilisateur a demandé à réduire les animations).
+const SAUTILLE = "motion-safe:animate-sautille"
+const REBOND = "motion-safe:animate-rebond"
+
+function faireRebondir(avatar) {
+  avatar.classList.remove(REBOND)
+  void avatar.offsetWidth // relance l'animation si elle a déjà eu lieu
+  avatar.classList.add(REBOND)
+  avatar.addEventListener("animationend", () => avatar.classList.remove(REBOND), { once: true })
 }
 
 function heure() {
@@ -61,6 +65,7 @@ function ajouterMessageAssistant() {
   const message = cloner("modele-assistant")
   messages.append(message)
   return {
+    avatar: message.querySelector(".avatar"),
     contenu: message.querySelector(".contenu"),
     heure: message.querySelector(".heure"),
     details: message.querySelector(".details"),
@@ -81,7 +86,9 @@ async function demander(question, nomPrompt, bulle) {
   bouton.disabled = true
   boutonNouvelle.disabled = true
   bulle.contenu.className = STYLES.attente
-  bulle.contenu.replaceChildren(indicateurChargement(), "Recherche de la réponse en cours…")
+  // Pendant l'attente, la grenouille de l'avatar sautille à côté du texte.
+  bulle.avatar.classList.add(SAUTILLE)
+  bulle.contenu.textContent = "Recherche de la réponse en cours…"
   bulle.heure.textContent = heure()
   bulle.details.textContent = ""
   bulle.copier.hidden = true
@@ -114,6 +121,8 @@ async function demander(question, nomPrompt, bulle) {
     // le texte du modèle n’est jamais interprété comme du HTML. Voir markdown.js.
     bulle.contenu.className = STYLES.reponse
     afficherMarkdown(bulle.contenu, donnees.reponse)
+    bulle.avatar.classList.remove(SAUTILLE)
+    faireRebondir(bulle.avatar)
 
     const tokens = typeof donnees.tokens === "object" ? `${donnees.tokens.total} tokens` : "tokens non disponibles"
     bulle.details.textContent = `Prompt ${donnees.prompt} · ${donnees.modele} · ${donnees.duree_ms} ms · ${tokens}`
@@ -142,6 +151,7 @@ async function demander(question, nomPrompt, bulle) {
     )
   } finally {
     clearTimeout(minuteur)
+    bulle.avatar.classList.remove(SAUTILLE)
     enCours = false
     bouton.disabled = false
     boutonNouvelle.disabled = false
