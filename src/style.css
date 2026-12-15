@@ -96,12 +96,11 @@
       linear-gradient(160deg, #fffbe0 0%, #f5f7e1 55%, #eef3d8 100%);
   }
 
-  /* Quadrillage discret derrière la conversation, estompé sur les bords */
+  /* Motif discret derrière la conversation : nénuphars et petits pois très pâles
+     (une tuile SVG de 72 px répétée), estompé sur les bords */
   .motif-grille {
-    background-image:
-      linear-gradient(to right, rgb(60 102 80 / 0.08) 1px, transparent 1px),
-      linear-gradient(to bottom, rgb(60 102 80 / 0.08) 1px, transparent 1px);
-    background-size: 22px 22px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 72 72'%3E%3Cpath d='M20 22 L28.91 20.75 A9 9 0 1 0 28.91 23.25 Z' fill='%23acc95f' fill-opacity='.32' transform='rotate(-35 20 22)'/%3E%3Cpath d='M54 52 L59.94 51.16 A6 6 0 1 0 59.94 52.84 Z' fill='%23acc95f' fill-opacity='.28' transform='rotate(150 54 52)'/%3E%3Ccircle cx='52' cy='16' r='1.8' fill='%233c6650' fill-opacity='.14'/%3E%3Ccircle cx='15' cy='57' r='1.5' fill='%233c6650' fill-opacity='.12'/%3E%3Ccircle cx='38' cy='40' r='1.3' fill='%23e46e3c' fill-opacity='.22'/%3E%3C/svg%3E");
+    background-size: 72px 72px;
     mask-image: radial-gradient(ellipse 45% 55% at 50% 45%, #000 20%, transparent 75%);
   }
 
@@ -110,8 +109,33 @@
     @apply rounded-full object-cover;
   }
 
+  /* Bulle de question, avec sa « queue » : un petit rond détaché en bas à droite */
   .bulle-utilisateur {
-    @apply bg-gradient-to-br from-vert to-vert-fonce text-white shadow-autocollant;
+    @apply relative bg-gradient-to-br from-vert to-vert-fonce text-white shadow-autocollant;
+  }
+  .bulle-utilisateur::after {
+    content: "";
+    @apply absolute -right-2 -bottom-1.5 size-2.5 rounded-full bg-vert-fonce;
+  }
+
+  /* Queue des bulles de l'assistant : petit rond détaché en haut à gauche, vers l'avatar.
+     Il reprend le fond et le contour de la bulle (réponse blanche ou erreur rose). */
+  .queue-assistant {
+    @apply relative;
+  }
+  .queue-assistant::before {
+    content: "";
+    @apply absolute -top-1 -left-2 size-2.5 rounded-full border;
+    background-color: inherit;
+    border-color: inherit;
+  }
+
+  /* Joues de la grenouille : deux ovales jaunes un peu sous la mi-hauteur, dans la marge intérieure
+     de la bulle (jamais sous le texte) */
+  .joues {
+    background-image:
+      radial-gradient(ellipse 5px 3.5px at 10px 62%, rgb(249 228 87 / 0.75) 90%, transparent),
+      radial-gradient(ellipse 5px 3.5px at calc(100% - 10px) 62%, rgb(249 228 87 / 0.75) 90%, transparent);
   }
 
   .bouton-principal {
