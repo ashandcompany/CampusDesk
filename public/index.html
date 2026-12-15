@@ -13,11 +13,11 @@
   <div class="cadre-app mx-auto flex h-full max-w-6xl overflow-hidden ring-1 ring-white/80 sm:rounded-[28px] sm:shadow-2xl sm:shadow-vert/15">
 
     <!-- Barre latérale -->
-    <aside class="m-2 flex w-12 sm:m-3 sm:w-14 shrink-0 flex-col items-center rounded-2xl bg-white/85 py-4 shadow-sm backdrop-blur">
+    <aside class="m-2 flex w-12 sm:m-3 sm:w-14 shrink-0 flex-col items-center autocollant rounded-3xl bg-white/90 py-4 backdrop-blur">
       <img src="logo.png" alt="CampusDesk" class="logo size-9">
       <nav class="my-auto flex flex-col gap-3">
         <button id="nouvelle" type="button" title="Nouvelle conversation" aria-label="Nouvelle conversation"
-          class="grid size-10 place-items-center rounded-full bg-vert-pale text-vert transition hover:bg-vert-clair/40 disabled:opacity-50">
+          class="autocollant enfoncable grid size-11 place-items-center rounded-full bg-vert-pale text-vert hover:bg-vert-clair/40 disabled:opacity-50">
           <svg viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M13 9v6M10 12h6"/>
           </svg>
@@ -29,10 +29,10 @@
 
       <!-- En-tête -->
       <header class="flex items-center justify-between gap-4 px-4 pt-4 sm:px-6">
-        <h1 class="rounded-full bg-white/80 px-4 py-2 text-sm font-semibold shadow-sm ring-1 ring-white backdrop-blur">
+        <h1 class="autocollant rounded-full bg-white px-4 py-1.5 text-sm font-semibold leading-tight whitespace-nowrap text-vert sm:px-5 sm:py-1 sm:font-mignon sm:text-2xl sm:font-normal">
           Assistant CampusDesk
         </h1>
-        <p class="hidden items-center gap-2 rounded-full bg-white/60 px-4 py-2 text-xs text-slate-600 ring-1 ring-white backdrop-blur md:flex">
+        <p class="hidden items-center gap-2 rounded-full border-2 border-vert bg-white px-4 py-1.5 text-xs font-medium text-slate-600 shadow-autocollant-sm md:flex">
           <svg viewBox="0 0 24 24" class="size-4 text-vert" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>
           Informations uniquement, aucune action déclenchée
         </p>
@@ -45,7 +45,7 @@
           <div id="accueil" class="mt-12 flex flex-col items-center gap-4 text-center">
             <img src="logo.png" alt="" class="logo size-24">
             <div>
-              <p class="text-lg font-semibold">Bonjour, comment puis-je vous aider ?</p>
+              <p class="font-mignon text-2xl text-vert sm:text-4xl">Bonjour, comment puis-je vous aider ?</p>
               <p class="mt-1 text-sm text-slate-500">
                 Posez une question sur l’utilisation de CampusDesk.<br>
                 Par exemple : « Mon lien de réinitialisation ne fonctionne plus, que faire ? »
@@ -57,14 +57,14 @@
 
       <!-- Zone de saisie -->
       <footer class="relative px-4 pb-4 sm:px-6">
-        <div class="halo mx-auto max-w-2xl rounded-[22px] p-[3px]">
-          <form id="formulaire" class="rounded-[19px] bg-white p-3">
+        <div class="mx-auto max-w-2xl">
+          <form id="formulaire" class="autocollant rounded-[26px] bg-white p-3">
             <label for="question" class="sr-only">Votre question</label>
             <textarea id="question" rows="2" maxlength="1000"
               class="w-full resize-none bg-transparent px-1 text-sm outline-none placeholder:text-slate-400"
               placeholder="Posez votre question…"></textarea>
             <div class="mt-2 flex items-center gap-2">
-              <label class="puce cursor-pointer">
+              <label class="puce cursor-pointer hover:bg-vert-pale/50">
                 <svg viewBox="0 0 24 24" class="size-3.5 text-orange" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.4 1 1.1 1 1.8V16h5v-.3c0-.7.4-1.4 1-1.8A6 6 0 0 0 12 3z"/></svg>
                 <span class="sr-only">Prompt</span>
                 <select id="prompt" class="cursor-pointer bg-transparent outline-none">
@@ -96,7 +96,7 @@
   <!-- Modèles de messages, clonés par app.js -->
   <template id="modele-utilisateur">
     <div class="flex flex-col items-end gap-1.5">
-      <p class="texte bulle-utilisateur max-w-[80%] whitespace-pre-wrap rounded-3xl rounded-br-md px-4 py-2.5 text-sm"></p>
+      <p class="texte bulle-utilisateur max-w-[80%] whitespace-pre-wrap rounded-3xl rounded-br-lg px-4 py-2.5 text-sm"></p>
       <span class="heure text-[11px] text-slate-500"></span>
     </div>
   </template>
@@ -113,7 +113,7 @@
             <button type="button" class="copier action-message" title="Copier la réponse" aria-label="Copier la réponse" hidden>
               <svg viewBox="0 0 24 24" class="size-3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg>
             </button>
-            <button type="button" class="reessayer puce text-vert hover:bg-vert-pale" hidden>
+            <button type="button" class="reessayer puce enfoncable text-vert hover:bg-vert-pale" hidden>
               <svg viewBox="0 0 24 24" class="size-3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8M21 3v5h-5M21 12a9 9 0 0 1-15.5 6.2L3 16M3 21v-5h5"/></svg>
               Réessayer
             </button>
