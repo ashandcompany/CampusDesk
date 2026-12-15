@@ -31,6 +31,16 @@ app.post("/api/question", async (req, res) => {
   }
 })
 
+// Corps illisible (JSON mal formé, plus de 10 ko…) : réponse JSON simple,
+// sans renvoyer au navigateur la page d'erreur d'Express ni la trace de la pile.
+app.use((err, req, res, next) => {
+  console.error("Requête refusée :", err?.type ?? "", err?.message)
+  const trop = err?.type === "entity.too.large"
+  res.status(trop ? 413 : 400).json({
+    erreur: trop ? "La requête est trop volumineuse." : "Requête invalide."
+  })
+})
+
 app.listen(PORT, () => {
   console.log(`CampusDesk : http://localhost:${PORT}`)
   if (SIMULATION) console.log("Mode simulé : aucune requête ne sera envoyée à l’API.")
