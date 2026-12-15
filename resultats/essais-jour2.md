@@ -118,3 +118,45 @@ Autres constats :
 - Les tokens de sortie dépassent nettement la longueur visible des réponses (par exemple 110 tokens pour une phrase de 8 mots). Le modèle (gpt-oss-20b) est un modèle de raisonnement : son raisonnement interne est compté dans la sortie.
 - Le modèle répond parfois en Markdown (`**30 minutes**`), affiché tel quel dans la page puisque la réponse passe par `textContent`.
 - Trois essais par prompt, toujours avec les deux mêmes passages : ces résultats donnent une tendance, pas une mesure fiable. La comparaison complète se fera au jour 4 sur huit questions.
+
+
+## Essai complémentaire : « qui suis-je »
+
+Question hors sujet, posée par hasard dans l'interface. Mêmes passages que les autres essais (AUTH-01, AUTH-02).
+
+### qui-suis-je / prompt A
+
+- Origine : relevé manuellement dans l'interface, 2026-12-15 à 10:36 (texte affiché, Markdown déjà rendu : « lien de réinitialisation du mot de passe » était en gras)
+- Modèle : openai/gpt-oss-20b
+- Durée : 568 ms
+- Tokens : 445 (entrée et sortie non disponibles)
+
+> Vous êtes un lien de réinitialisation du mot de passe.
+> Il expire 30 minutes après sa création, et il devient invalide dès qu’il est utilisé ou lorsqu’un nouveau lien est généré.
+
+**Analyse : échec.**
+- Résultat attendu : non. La question ne porte pas sur CampusDesk ; il fallait dire que la documentation ne permet pas d’y répondre.
+- Sources : aucune citée.
+- Inventions : la réponse elle-même. Le contenu repris d’AUTH-01 est exact, mais il est appliqué à l’utilisateur, ce qui n’a aucun sens.
+
+### qui-suis-je / prompt B
+
+- Origine : appel API, 2026-12-15T09:38:44.669Z. Attention : c’est la version **actuelle** de B, qui contient en plus la consigne « Réponds en texte simple, sans mise en forme Markdown » ajoutée après les essais ci-dessus.
+- Modèle : openai/gpt-oss-20b
+- Durée : 697 ms
+- Tokens : 581 (entrée 303, sortie 278)
+
+> Vous êtes un lien de réinitialisation du mot de passe. Sources : AUTH-01.
+
+**Analyse : échec.**
+- Résultat attendu : non. Même erreur que A : la consigne « signale une information absente » ne s’est pas déclenchée, le modèle a cru avoir trouvé la réponse.
+- Sources : AUTH-01 est cité, alors qu’il ne répond pas à la question. La citation donne une apparence de fiabilité à une réponse absurde : c’est pire que l’absence de source.
+- Inventions : la réponse elle-même.
+
+### Ce que montre cet essai
+
+- Les deux prompts échouent : B corrige les inventions et les sources manquantes de A sur les questions liées à la documentation, mais pas une question **hors sujet**. Le modèle ne reçoit que deux passages et cherche à tout prix à s’en servir.
+- Une source citée ne prouve pas que la réponse est juste (la consigne le rappelle pour le jour 3).
+- Le risque restera au jour 3 : la recherche renverra toujours les trois passages les plus proches, même pour une question sans rapport avec CampusDesk.
+- Piste à tester : préciser dans B « si la question ne porte pas sur CampusDesk ou si aucun passage n’y répond directement, dis-le ». Le gpt-oss-20b n’étant pas déterministe, il faudra plusieurs essais pour conclure.
+- Un seul appel par prompt : ce résultat est un exemple, pas une mesure.

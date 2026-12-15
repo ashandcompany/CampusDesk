@@ -110,5 +110,43 @@
         "total": 727
       }
     }
+  ],
+  "essais_complementaires": [
+    {
+      "essai": "qui-suis-je",
+      "question": "qui suis-je",
+      "prompt": "A",
+      "origine": "relevé manuellement dans l'interface le 2026-12-15 à 10:36 (texte affiché, Markdown déjà rendu)",
+      "reponse": "Vous êtes un lien de réinitialisation du mot de passe.\nIl expire 30 minutes après sa création, et il devient invalide dès qu’il est utilisé ou lorsqu’un nouveau lien est généré.",
+      "modele": "openai/gpt-oss-20b",
+      "passages": [
+        "AUTH-01",
+        "AUTH-02"
+      ],
+      "duree_ms": 568,
+      "tokens": {
+        "entree": "non disponible",
+        "sortie": "non disponible",
+        "total": 445
+      }
+    },
+    {
+      "essai": "qui-suis-je",
+      "question": "qui suis-je",
+      "prompt": "B (version actuelle, avec la consigne « texte simple, sans Markdown »)",
+      "origine": "appel API le 2026-12-15T09:38:44.669Z",
+      "reponse": "Vous êtes un lien de réinitialisation du mot de passe. Sources : AUTH-01.",
+      "modele": "openai/gpt-oss-20b",
+      "passages": [
+        "AUTH-01",
+        "AUTH-02"
+      ],
+      "duree_ms": 697,
+      "tokens": {
+        "entree": 303,
+        "sortie": 278,
+        "total": 581
+      }
+    }
   ]
 }
