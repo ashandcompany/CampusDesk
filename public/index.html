@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Assistant CampusDesk</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <h1>Assistant CampusDesk</h1>
+    <p class="intro">Posez une question sur l’utilisation de CampusDesk. L’assistant donne des informations et ne déclenche aucune action.</p>
+
+    <form id="formulaire">
+      <label for="question">Votre question</label>
+      <textarea id="question" rows="4" maxlength="1000"
+        placeholder="Mon lien de réinitialisation ne fonctionne plus, que faire ?"></textarea>
+      <div class="ligne">
+        <label for="prompt">Prompt</label>
+        <select id="prompt">
+          <option value="B" selected>B (consignes détaillées)</option>
+          <option value="A">A (simple)</option>
+        </select>
+        <span id="compteur">0 / 1000</span>
+      </div>
+      <button id="bouton" type="submit">Envoyer</button>
+    </form>
+
+    <p id="etat" role="status" aria-live="polite"></p>
+    <button id="reessayer" type="button" hidden>Réessayer</button>
+
+    <section id="zone-reponse" hidden>
+      <h2>Réponse</h2>
+      <p id="reponse"></p>
+      <p id="details" class="details"></p>
+    </section>
+
+    <p class="avertissement">Réponse générée par IA, vérifiez les sources</p>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>
