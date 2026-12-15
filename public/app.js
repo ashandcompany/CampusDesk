@@ -1,3 +1,5 @@
+import { afficherMarkdown } from "./markdown.js"
+
 // Un peu plus que le délai du serveur (30 s), pour recevoir son message d’erreur 504.
 const DELAI_MS = 35000
 
@@ -52,8 +54,9 @@ async function envoyer() {
       return
     }
 
-    // textContent : le texte du modèle n’est jamais interprété comme du HTML.
-    reponse.textContent = donnees.reponse
+    // Le Markdown est rendu élément par élément (createElement + textContent) :
+    // le texte du modèle n’est jamais interprété comme du HTML. Voir markdown.js.
+    afficherMarkdown(reponse, donnees.reponse)
     const tokens = typeof donnees.tokens === "object" ? `${donnees.tokens.total} tokens` : "tokens non disponibles"
     details.textContent = `Prompt ${donnees.prompt} · ${donnees.modele} · ${donnees.duree_ms} ms · ${tokens}`
       + (donnees.simulee ? " · RÉPONSE SIMULÉE" : "")

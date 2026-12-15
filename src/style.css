@@ -1,6 +1,8 @@
 /* Source des styles. public/style.css est généré à partir de ce fichier :
    npm run build:css (ou npm run watch:css pendant le développement). */
 @import "tailwindcss";
+/* Classe prose : mise en forme lisible de la réponse (listes, gras, code…). */
+@plugin "@tailwindcss/typography";
 
 /* Le preflight de Tailwind retire les marges et tailles par défaut :
    on les rétablit pour garder l'apparence de la version jour 2. */
@@ -26,7 +28,6 @@
   #reessayer { background: #b45309; }
   #etat.erreur { color: #b91c1c; }
   #zone-reponse { background: #fff; border: 1px solid #dde1e8; border-radius: 8px; padding: 1rem; margin-top: 1rem; }
-  #reponse { white-space: pre-wrap; }
   .details { color: #6b7280; font-size: .85rem; }
   .avertissement { margin-top: 1.5rem; padding: .6rem .8rem; background: #fff7e0; border-left: 4px solid #d99a00; font-weight: 600; }
 }
