@@ -4,19 +4,18 @@
 /* Classe prose : mise en forme lisible de la réponse (listes, gras, code…). */
 @plugin "@tailwindcss/typography";
 
-/* Police « Cute Notes » (Darrell Flood) : elle ne contient AUCUNE lettre accentuée
-   ni les guillemets « ». Elle est donc réservée aux textes fixes sans accents
-   (titre, accueil) : jamais aux questions ni aux réponses. Chaque lettre étant
-   dessinée dans une case, elle est aussi illisible en petit sur fond foncé. */
+/* Police « Crafty Girls » (Tart Workshop, licence Apache 2.0 : public/fonts/crafty-girls-LICENSE.txt).
+   Elle contient tous les caractères du français. Écriture manuscrite : réservée aux titres et
+   aux boutons, les questions et les réponses gardent une police plus lisible. */
 @font-face {
-  font-family: "Cute Notes";
-  src: url("/fonts/cute-notes.ttf") format("truetype");
+  font-family: "Crafty Girls";
+  src: url("/fonts/crafty-girls.ttf") format("truetype");
   font-display: swap;
 }
 
 @theme {
   --font-sans: ui-rounded, "Segoe UI", system-ui, sans-serif;
-  --font-mignon: "Cute Notes", ui-rounded, "Segoe UI", system-ui, sans-serif;
+  --font-mignon: "Crafty Girls", ui-rounded, "Segoe UI", system-ui, sans-serif;
 
   /* Ombre discrète, franche et sans flou, réservée aux bulles et à la zone de saisie */
   --shadow-autocollant: 2px 2px 0 rgb(60 102 80 / 0.2);
