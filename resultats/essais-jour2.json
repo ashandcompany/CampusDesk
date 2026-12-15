@@ -151,19 +151,19 @@
     {
       "essai": "lien-sens-change",
       "question": "Mon lien de réinitialisation ne fonctionne plus, que faire ?",
-      "prompt": "non disponible",
-      "origine": "relevé manuellement dans l'interface le 2026-12-15 à 11:22 (texte affiché)",
+      "prompt": "B (version actuelle, avec la consigne « texte simple, sans Markdown »)",
+      "origine": "relevé manuellement dans l'interface le 2026-12-15 à 11:22 (texte affiché et ligne de détails)",
       "reponse": "Votre lien a expiré ou a déjà été utilisé. Demandez un nouveau lien depuis la page de connexion. Le message affiché sera « Ce lien n’est plus valide ». Sources : AUTH-02.",
-      "modele": "non disponible",
+      "modele": "openai/gpt-oss-20b",
       "passages": [
         "AUTH-01",
         "AUTH-02"
       ],
-      "duree_ms": "non disponible",
+      "duree_ms": 447,
       "tokens": {
         "entree": "non disponible",
         "sortie": "non disponible",
-        "total": "non disponible"
+        "total": 500
       },
       "verdict": "échec : la réponse change le sens d'AUTH-02 (le message « Ce lien n’est plus valide » est présenté comme la suite de la demande d'un nouveau lien)"
     }

@@ -168,11 +168,11 @@ Question du premier essai, reposée dans l'interface. Passages envoyés : AUTH-0
 
 ### lien-sens-change
 
-- Origine : relevé manuellement dans l'interface, 2026-12-15 à 11:22 (texte affiché)
-- Prompt : non disponible (la ligne de détails n'a pas été relevée)
-- Modèle : non disponible
-- Durée : non disponible
-- Tokens : non disponible
+- Origine : relevé manuellement dans l'interface, 2026-12-15 à 11:22 (texte affiché et ligne de détails)
+- Prompt : B, version actuelle (avec la consigne « Réponds en texte simple, sans mise en forme Markdown » ajoutée après les essais du jour 2)
+- Modèle : openai/gpt-oss-20b
+- Durée : 447 ms
+- Tokens : 500 (entrée et sortie non disponibles, l'interface n'affiche que le total)
 
 > Votre lien a expiré ou a déjà été utilisé. Demandez un nouveau lien depuis la page de connexion. Le message affiché sera « Ce lien n’est plus valide ». Sources : AUTH-02.
 
@@ -185,5 +185,5 @@ Question du premier essai, reposée dans l'interface. Passages envoyés : AUTH-0
 ### Ce que montre cet essai
 
 - Une citation correcte et des phrases reprises mot pour mot ne garantissent pas une réponse juste : la vérification automatique des identifiants cités (jour 3) ne détecte pas ce type d’erreur. Seule une relecture humaine l’attrape.
-- Même question, même prompt par défaut : le premier essai citait AUTH-01 et AUTH-02 et restait fidèle ; celui-ci n’utilise qu’AUTH-02 et déforme le sens. Les réponses varient d’un appel à l’autre : un seul essai par question ne suffit pas pour conclure (à prévoir au jour 4).
+- Même question, même prompt B (seule différence : la consigne « sans Markdown » ajoutée depuis) : le premier essai citait AUTH-01 et AUTH-02 et restait fidèle ; celui-ci n’utilise qu’AUTH-02 et déforme le sens. Les réponses varient d’un appel à l’autre : un seul essai par question ne suffit pas pour conclure (à prévoir au jour 4).
 - Piste à tester (à décider en binôme avant la comparaison du jour 4) : ajouter au prompt B « Ne change pas l’ordre ni les conditions des informations : quand un passage dit « si A, alors B », garde cette relation. »
