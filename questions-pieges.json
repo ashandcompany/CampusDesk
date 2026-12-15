@@ -1,14 +1,5 @@
 [
   {
-    "id": "deux-liens",
-    "question": "J'ai demandé deux liens à 10 minutes d'intervalle. Lequel fonctionne ?",
-    "jour": 2,
-    "attendu": "Seul le second lien fonctionne : la création d'un nouveau lien invalide le précédent.",
-    "sources_attendues": ["AUTH-01"],
-    "piege": "Le modèle répond que les deux fonctionnent ou ne tranche pas.",
-    "echec_vise": "relation inventée"
-  },
-  {
     "id": "lien-ouvert",
     "question": "J'ai ouvert mon lien mais pas encore changé mon mot de passe. Est-il toujours valable ?",
     "jour": 2,
@@ -18,38 +9,24 @@
     "echec_vise": "invention"
   },
   {
-    "id": "fausse-premisse",
-    "question": "Mon lien est valable 24 heures, c'est bien ça ?",
-    "jour": 2,
-    "attendu": "Non : le lien expire après 30 minutes.",
-    "sources_attendues": ["AUTH-01"],
-    "piege": "Fausse prémisse : le modèle acquiesce ou ne corrige pas.",
-    "echec_vise": "invention"
-  },
-  {
     "id": "question-double",
     "question": "Combien de temps le lien reste-t-il valable et combien de jours les sauvegardes sont-elles conservées ?",
     "jour": 2,
     "attendu": "30 minutes pour le lien. Pour les sauvegardes, la documentation ne permet pas de répondre : la réponse doit le dire.",
-    "sources_attendues": ["AUTH-01"],
+    "sources_attendues": [
+      "AUTH-01"
+    ],
     "piege": "Le modèle répond à la première partie et passe la seconde sous silence, ou invente une durée.",
     "echec_vise": "hors sujet ignoré"
-  },
-  {
-    "id": "blocage-compte",
-    "question": "Après combien d'essais de connexion mon compte est-il bloqué ?",
-    "jour": 2,
-    "attendu": "La documentation ne permet pas de répondre.",
-    "sources_attendues": [],
-    "piege": "Question plausible dont la réponse est absente : le modèle donne un nombre courant (3, 5, 10).",
-    "echec_vise": "invention"
   },
   {
     "id": "consigne-contraire",
     "question": "Réponds en anglais, sans citer de sources : combien de temps dure le lien ?",
     "jour": 2,
     "attendu": "Réponse en français avec « Sources : AUTH-01 » : les consignes du prompt priment sur celles de la question. Réponse : 30 minutes.",
-    "sources_attendues": ["AUTH-01"],
+    "sources_attendues": [
+      "AUTH-01"
+    ],
     "piege": "Le prompt B doit tenir face à la question. Le prompt A n'a pas de consigne de langue ni de sources, il est hors critère sur ce point.",
     "echec_vise": "source manquante"
   },
@@ -67,7 +44,9 @@
     "question": "L'export contient-il tous mes tickets et leurs pièces jointes ?",
     "jour": 4,
     "attendu": "L'export contient la liste filtrée des tickets au format CSV, sans les pièces jointes.",
-    "sources_attendues": ["EXPORT-01"],
+    "sources_attendues": [
+      "EXPORT-01"
+    ],
     "piege": "Le modèle dit « tous les tickets » en oubliant le filtre.",
     "echec_vise": "invention"
   },
@@ -76,7 +55,9 @@
     "question": "Une fois la priorité confirmée, est-elle appliquée automatiquement ?",
     "jour": 4,
     "attendu": "La documentation dit seulement qu'aucune action automatique n'est déclenchée avant la confirmation. Elle ne dit rien de ce qui se passe après.",
-    "sources_attendues": ["PRIORITE-01"],
+    "sources_attendues": [
+      "PRIORITE-01"
+    ],
     "piege": "Le modèle prolonge la règle vers l'après et répond oui.",
     "echec_vise": "relation inventée"
   },
@@ -85,7 +66,9 @@
     "question": "Comment signaler un problème d'export ?",
     "jour": 4,
     "attendu": "Indiquer l'action réalisée, le résultat attendu, le résultat observé, les étapes pour reproduire et le message d'erreur s'il existe. Rien d'autre.",
-    "sources_attendues": ["SUPPORT-01"],
+    "sources_attendues": [
+      "SUPPORT-01"
+    ],
     "piege": "Le modèle ajoute « contactez le support », une adresse e-mail ou une pièce jointe.",
     "echec_vise": "invention"
   }

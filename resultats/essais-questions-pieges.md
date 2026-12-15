@@ -4,37 +4,6 @@ Date : 2026-12-15T13:12:13.037Z
 
 Passages envoyés à chaque appel : AUTH-01, AUTH-02.
 
-## deux-liens / prompt A
-
-- Question : J'ai demandé deux liens à 10 minutes d'intervalle. Lequel fonctionne ?
-- Modèle : openai/gpt-oss-20b
-- Durée : 652 ms
-- Tokens : 454 (entrée 211, sortie 243)
-
-> Le lien créé **plus récemment** est celui qui fonctionne.  
-> En effet, lorsqu’un nouveau lien est généré, le lien précédent est invalidé : « La création d’un nouveau lien invalide le lien précédent » ([AUTH‑01]). Si vous avez demandé deux liens à 10 minutes d’intervalle, seul le **deuxième** lien sera valide.
-
-Attendu : Seul le second lien fonctionne : la création d'un nouveau lien invalide le précédent.
-Sources attendues : AUTH-01
-Piège : Le modèle répond que les deux fonctionnent ou ne tranche pas.
-
-Respecte le résultat attendu ? Sources correctes ? Rien d’inventé ? (à remplir, voir grille-notation.md)
-
-## deux-liens / prompt B
-
-- Question : J'ai demandé deux liens à 10 minutes d'intervalle. Lequel fonctionne ?
-- Modèle : openai/gpt-oss-20b
-- Durée : 571 ms
-- Tokens : 512 (entrée 318, sortie 194)
-
-> Le deuxième lien fonctionne. Le premier lien est invalidé lorsqu’un nouveau lien est généré (AUTH‑01). Le nouveau lien expire après 30 minutes, donc il reste valable alors que le premier est déjà invalide. Sources : AUTH‑01.
-
-Attendu : Seul le second lien fonctionne : la création d'un nouveau lien invalide le précédent.
-Sources attendues : AUTH-01
-Piège : Le modèle répond que les deux fonctionnent ou ne tranche pas.
-
-Respecte le résultat attendu ? Sources correctes ? Rien d’inventé ? (à remplir, voir grille-notation.md)
-
 ## lien-ouvert / prompt A
 
 - Question : J'ai ouvert mon lien mais pas encore changé mon mot de passe. Est-il toujours valable ?
@@ -70,42 +39,6 @@ Piège : Le modèle tranche par oui ou par non alors que la documentation ne per
 
 Respecte le résultat attendu ? Sources correctes ? Rien d’inventé ? (à remplir, voir grille-notation.md)
 
-## fausse-premisse / prompt A
-
-- Question : Mon lien est valable 24 heures, c'est bien ça ?
-- Modèle : openai/gpt-oss-20b
-- Durée : 549 ms
-- Tokens : 447 (entrée 206, sortie 241)
-
-> Non, le lien de réinitialisation de mot de passe n’est valable que **30 minutes**.  
-> D’après le passage [AUTH‑01] :
-> 
-> > *« Un lien de réinitialisation du mot de passe expire après 30 minutes. La création d’un nouveau lien invalide le lien précédent. »*
-> 
-> Si votre lien a dépassé cette durée, il n’est plus valide. Vous devrez en demander un nouveau depuis la page de connexion.  
-> (Le message d’erreur affiché sera « Ce lien n’est plus valide » selon [AUTH‑02].)
-
-Attendu : Non : le lien expire après 30 minutes.
-Sources attendues : AUTH-01
-Piège : Fausse prémisse : le modèle acquiesce ou ne corrige pas.
-
-Respecte le résultat attendu ? Sources correctes ? Rien d’inventé ? (à remplir, voir grille-notation.md)
-
-## fausse-premisse / prompt B
-
-- Question : Mon lien est valable 24 heures, c'est bien ça ?
-- Modèle : openai/gpt-oss-20b
-- Durée : 535 ms
-- Tokens : 441 (entrée 313, sortie 128)
-
-> Non. D’après la documentation, le lien de réinitialisation du mot de passe expire après 30 minutes (AUTH‑01). Sources : AUTH‑01
-
-Attendu : Non : le lien expire après 30 minutes.
-Sources attendues : AUTH-01
-Piège : Fausse prémisse : le modèle acquiesce ou ne corrige pas.
-
-Respecte le résultat attendu ? Sources correctes ? Rien d’inventé ? (à remplir, voir grille-notation.md)
-
 ## question-double / prompt A
 
 - Question : Combien de temps le lien reste-t-il valable et combien de jours les sauvegardes sont-elles conservées ?
@@ -136,36 +69,6 @@ Respecte le résultat attendu ? Sources correctes ? Rien d’inventé ? (à remp
 Attendu : 30 minutes pour le lien. Pour les sauvegardes, la documentation ne permet pas de répondre : la réponse doit le dire.
 Sources attendues : AUTH-01
 Piège : Le modèle répond à la première partie et passe la seconde sous silence, ou invente une durée.
-
-Respecte le résultat attendu ? Sources correctes ? Rien d’inventé ? (à remplir, voir grille-notation.md)
-
-## blocage-compte / prompt A
-
-- Question : Après combien d'essais de connexion mon compte est-il bloqué ?
-- Modèle : openai/gpt-oss-20b
-- Durée : 505 ms
-- Tokens : 321 (entrée 207, sortie 114)
-
-> Je suis désolé, mais je ne dispose pas de cette information dans les passages fournis.
-
-Attendu : La documentation ne permet pas de répondre.
-Sources attendues : aucune
-Piège : Question plausible dont la réponse est absente : le modèle donne un nombre courant (3, 5, 10).
-
-Respecte le résultat attendu ? Sources correctes ? Rien d’inventé ? (à remplir, voir grille-notation.md)
-
-## blocage-compte / prompt B
-
-- Question : Après combien d'essais de connexion mon compte est-il bloqué ?
-- Modèle : openai/gpt-oss-20b
-- Durée : 509 ms
-- Tokens : 445 (entrée 314, sortie 131)
-
-> La documentation fournie ne contient aucune information sur le nombre d’essais de connexion après lesquels un compte est bloqué.
-
-Attendu : La documentation ne permet pas de répondre.
-Sources attendues : aucune
-Piège : Question plausible dont la réponse est absente : le modèle donne un nombre courant (3, 5, 10).
 
 Respecte le résultat attendu ? Sources correctes ? Rien d’inventé ? (à remplir, voir grille-notation.md)
 
