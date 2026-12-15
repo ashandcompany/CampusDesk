@@ -17,11 +17,20 @@ const accueil = document.getElementById("accueil")
 let enCours = false
 
 // Classes de la bulle de l'assistant selon son état.
-const BULLE = "contenu rounded-2xl rounded-tl-sm bg-white px-4 py-3 shadow-sm"
+// Fond et bordure sont choisis par état : deux classes bg-* concurrentes ne se combinent pas.
+const BULLE = "contenu rounded-2xl rounded-tl-md px-4 py-3 text-sm shadow-[0_6px_24px_-8px_rgb(15_118_110/0.25)] ring-1"
 const STYLES = {
-  attente: `${BULLE} italic text-slate-500`,
-  reponse: `${BULLE} prose prose-slate max-w-none`,
-  erreur: `${BULLE} text-red-700`
+  // Pendant l'attente, pas de bulle : un indicateur et un texte, comme sur la maquette.
+  attente: "contenu flex items-center gap-2.5 py-2 text-sm font-medium text-slate-700",
+  reponse: `${BULLE} bg-white ring-slate-900/5 prose prose-sm prose-slate max-w-none prose-p:my-1.5 prose-ul:my-1.5 prose-ol:my-1.5 prose-li:my-0.5 prose-headings:mt-3 prose-headings:mb-1.5 prose-strong:text-slate-900 [&>:first-child]:mt-0 [&>:last-child]:mb-0`,
+  erreur: `${BULLE} bg-red-50 text-red-800 ring-red-200`
+}
+
+function indicateurChargement() {
+  const rond = document.createElement("span")
+  rond.className = "size-4 shrink-0 rounded-full border-2 border-emerald-200 border-t-emerald-700 motion-safe:animate-spin"
+  rond.setAttribute("aria-hidden", "true")
+  return rond
 }
 
 function heure() {
@@ -72,7 +81,7 @@ async function demander(question, nomPrompt, bulle) {
   bouton.disabled = true
   boutonNouvelle.disabled = true
   bulle.contenu.className = STYLES.attente
-  bulle.contenu.textContent = "Recherche de la réponse en cours…"
+  bulle.contenu.replaceChildren(indicateurChargement(), "Recherche de la réponse en cours…")
   bulle.heure.textContent = heure()
   bulle.details.textContent = ""
   bulle.copier.hidden = true
@@ -96,6 +105,10 @@ async function demander(question, nomPrompt, bulle) {
       afficherErreur(bulle, donnees.erreur || `Erreur ${res.status}.`, res.status !== 400)
       return
     }
+    if (typeof donnees.reponse !== "string" || donnees.reponse.trim() === "") {
+      afficherErreur(bulle, "Le modèle a renvoyé une réponse vide. Réessayez.", true)
+      return
+    }
 
     // Le Markdown est rendu élément par élément (createElement + textContent) :
     // le texte du modèle n’est jamais interprété comme du HTML. Voir markdown.js.
@@ -106,7 +119,15 @@ async function demander(question, nomPrompt, bulle) {
     bulle.details.textContent = `Prompt ${donnees.prompt} · ${donnees.modele} · ${donnees.duree_ms} ms · ${tokens}`
       + (donnees.simulee ? " · RÉPONSE SIMULÉE" : "")
     bulle.copier.hidden = false
-    bulle.copier.onclick = () => navigator.clipboard.writeText(donnees.reponse)
+    bulle.copier.onclick = async () => {
+      await navigator.clipboard.writeText(donnees.reponse)
+      bulle.copier.title = "Copié"
+      bulle.copier.classList.add("text-emerald-700")
+      setTimeout(() => {
+        bulle.copier.title = "Copier la réponse"
+        bulle.copier.classList.remove("text-emerald-700")
+      }, 1500)
+    }
   } catch (err) {
     afficherErreur(
       bulle,
