@@ -4,16 +4,7 @@
 /* Classe prose : mise en forme lisible de la réponse (listes, gras, code…). */
 @plugin "@tailwindcss/typography";
 
-/* Police « Crafty Girls » (Tart Workshop, licence Apache 2.0 : public/fonts/crafty-girls-LICENSE.txt).
-   Elle contient tous les caractères du français. Écriture manuscrite : réservée au
-   bouton Envoyer ; les questions et les réponses utilisent Nunito, plus lisible. */
-@font-face {
-  font-family: "Crafty Girls";
-  src: url("/fonts/crafty-girls.ttf") format("truetype");
-  font-display: swap;
-}
-
-/* Police « Adelia » (Fahri Studio) pour les titres. Le fichier indique « All Rights Reserved »
+/* Police « Adelia » (Fahri Studio) pour les titres et le bouton Envoyer. Le fichier indique « All Rights Reserved »
    et n'est accompagné d'aucune licence : à vérifier avant toute publication du dépôt. */
 @font-face {
   font-family: "Adelia";
@@ -50,8 +41,7 @@
 
 @theme {
   --font-sans: "Nunito", ui-rounded, "Segoe UI", system-ui, sans-serif;
-  --font-mignon: "Crafty Girls", ui-rounded, "Segoe UI", system-ui, sans-serif;
-  --font-titre: "Adelia Ponctuation", "Adelia", "Crafty Girls", ui-rounded, "Segoe UI", system-ui, sans-serif;
+  --font-titre: "Adelia Ponctuation", "Adelia", ui-rounded, "Segoe UI", system-ui, sans-serif;
 
   /* Ombre discrète, franche et sans flou, réservée aux bulles et à la zone de saisie */
   --shadow-autocollant: 2px 2px 0 rgb(60 102 80 / 0.2);
