@@ -28,7 +28,7 @@ const BULLE = "contenu rounded-3xl rounded-tl-lg border px-4 py-3 text-sm"
 const STYLES = {
   // Pendant l’attente, pas de bulle : le texte seul, la grenouille de l’avatar sautille à côté.
   attente: "contenu flex flex-wrap items-center gap-x-2.5 gap-y-2 py-2 text-sm font-medium text-slate-700",
-  reponse: `${BULLE} queue-assistant joues border-vert/15 bg-white shadow-autocollant prose prose-sm prose-slate max-w-none prose-p:my-1.5 prose-ul:my-1.5 prose-ol:my-1.5 prose-li:my-0.5 prose-headings:mt-3 prose-headings:mb-1.5 prose-strong:text-slate-900 prose-li:marker:text-vert [&>:first-child]:mt-0 [&>:last-child]:mb-0`,
+  reponse: `${BULLE} queue-assistant joues border-sarcelle/15 bg-white shadow-autocollant prose prose-sm prose-slate max-w-none prose-p:my-1.5 prose-ul:my-1.5 prose-ol:my-1.5 prose-li:my-0.5 prose-headings:mt-3 prose-headings:mb-1.5 prose-strong:text-slate-900 prose-li:marker:text-sarcelle [&>:first-child]:mt-0 [&>:last-child]:mb-0`,
   erreur: `${BULLE} queue-assistant border-red-200 bg-red-50 text-red-800 shadow-[2px_2px_0_rgb(185_28_28/0.2)]`
 }
 
@@ -111,7 +111,7 @@ function afficherAttente(bulle) {
   texte.textContent = TEXTE_ATTENTE
   const annulerBouton = document.createElement("button")
   annulerBouton.type = "button"
-  annulerBouton.className = "puce enfoncable text-vert hover:bg-vert-pale"
+  annulerBouton.className = "puce enfoncable text-sarcelle hover:bg-sarcelle-pale"
   annulerBouton.textContent = "Annuler"
   annulerBouton.title = "Annuler (Échap)"
   annulerBouton.addEventListener("click", annuler)
@@ -215,14 +215,14 @@ async function demander(question, nomPrompt, bulle) {
         return
       }
       annoncer("Réponse copiée.")
-      // L’étoile se remplit en orange pendant un instant : la réponse est copiée.
+      // L’étoile se remplit en corail pendant un instant : la réponse est copiée.
       const etoile = bulle.copier.querySelector("svg")
       bulle.copier.title = "Copié"
-      bulle.copier.classList.add("text-orange")
+      bulle.copier.classList.add("text-corail")
       etoile.setAttribute("fill", "currentColor")
       setTimeout(() => {
         bulle.copier.title = "Copier la réponse"
-        bulle.copier.classList.remove("text-orange")
+        bulle.copier.classList.remove("text-corail")
         etoile.setAttribute("fill", "none")
       }, 1500)
     }
