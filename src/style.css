@@ -76,6 +76,11 @@
 @utility autocollant {
   @apply border border-vert/15;
 }
+/* Ombre jaune décalée sous les lettres, couleur du fond du logo (effet autocollant) */
+@utility ombre-jaune {
+  text-shadow: 2px 2px 0 #f2e34a;
+}
+
 /* Effet « on appuie sur le bouton » : léger décalage au clic */
 @utility enfoncable {
   @apply transition-[translate] duration-100 active:translate-x-px active:translate-y-px;
