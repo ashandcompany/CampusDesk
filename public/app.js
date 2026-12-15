@@ -2,6 +2,9 @@ import { afficherMarkdown } from "./markdown.js"
 
 // Un peu plus que le délai du serveur (30 s), pour recevoir son message d’erreur 504.
 const DELAI_MS = 35000
+const TEXTE_ATTENTE = "Recherche de la réponse en cours…"
+// Au-delà de ce nombre de secondes d'attente, on affiche le temps écoulé.
+const AFFICHER_DUREE_APRES_S = 5
 
 const formulaire = document.getElementById("formulaire")
 const champ = document.getElementById("question")
@@ -9,19 +12,22 @@ const choixPrompt = document.getElementById("prompt")
 const bouton = document.getElementById("bouton")
 const boutonNouvelle = document.getElementById("nouvelle")
 const etat = document.getElementById("etat")
+const annonceur = document.getElementById("annonce")
 const compteur = document.getElementById("compteur")
 const fil = document.getElementById("fil")
 const messages = document.getElementById("messages")
 const accueil = document.getElementById("accueil")
 
 let enCours = false
+let controleurCourant = null
+let annule = false
 
 // Classes de la bulle de l'assistant selon son état.
 // Fond, contour et ombre sont choisis par état : deux classes concurrentes (bg-*, shadow-*) ne se combinent pas.
 const BULLE = "contenu rounded-3xl rounded-tl-lg border px-4 py-3 text-sm"
 const STYLES = {
   // Pendant l’attente, pas de bulle : le texte seul, la grenouille de l’avatar sautille à côté.
-  attente: "contenu flex items-center gap-2.5 py-2 text-sm font-medium text-slate-700",
+  attente: "contenu flex flex-wrap items-center gap-x-2.5 gap-y-2 py-2 text-sm font-medium text-slate-700",
   reponse: `${BULLE} queue-assistant joues border-vert/15 bg-white shadow-autocollant prose prose-sm prose-slate max-w-none prose-p:my-1.5 prose-ul:my-1.5 prose-ol:my-1.5 prose-li:my-0.5 prose-headings:mt-3 prose-headings:mb-1.5 prose-strong:text-slate-900 prose-li:marker:text-vert [&>:first-child]:mt-0 [&>:last-child]:mb-0`,
   erreur: `${BULLE} queue-assistant border-red-200 bg-red-50 text-red-800 shadow-[2px_2px_0_rgb(185_28_28/0.2)]`
 }
@@ -49,8 +55,26 @@ function defiler() {
   fil.scrollTop = fil.scrollHeight
 }
 
+// Message lu par les lecteurs d'écran, invisible à l'écran. Le vider avant de le remplir
+// permet de ré-annoncer deux fois le même texte.
+function annoncer(texte) {
+  annonceur.textContent = ""
+  setTimeout(() => { annonceur.textContent = texte }, 50)
+}
+
+const SEUIL_ALERTE = 900
+
 function majCompteur() {
-  compteur.textContent = `${champ.value.trim().length} / 1000`
+  const n = champ.value.trim().length
+  compteur.textContent = `${n} / 1000`
+  // Rouge près de la limite : la couleur n'est pas seule, le nombre se rapproche aussi de 1000.
+  compteur.classList.toggle("text-red-700", n >= SEUIL_ALERTE)
+  compteur.classList.toggle("text-slate-500", n < SEUIL_ALERTE)
+}
+
+function marquerChampInvalide(invalide) {
+  if (invalide) champ.setAttribute("aria-invalid", "true")
+  else champ.removeAttribute("aria-invalid")
 }
 
 function ajouterMessageUtilisateur(question) {
@@ -80,30 +104,83 @@ function afficherErreur(bulle, texte, reessayable) {
   bulle.reessayer.hidden = !reessayable
 }
 
+// Bulle d'attente : le texte (mis à jour pendant l'attente) et un bouton pour renoncer.
+function afficherAttente(bulle) {
+  bulle.contenu.className = STYLES.attente
+  const texte = document.createElement("span")
+  texte.textContent = TEXTE_ATTENTE
+  const annulerBouton = document.createElement("button")
+  annulerBouton.type = "button"
+  annulerBouton.className = "puce enfoncable text-vert hover:bg-vert-pale"
+  annulerBouton.textContent = "Annuler"
+  annulerBouton.title = "Annuler (Échap)"
+  annulerBouton.addEventListener("click", annuler)
+  bulle.contenu.replaceChildren(texte, annulerBouton)
+  return texte
+}
+
+function annuler() {
+  if (!enCours) return
+  annule = true
+  controleurCourant?.abort()
+}
+
+// Pendant l'envoi, le bouton le dit aussi en toutes lettres (le texte est caché sur petit écran).
+function majBouton(chargement) {
+  bouton.disabled = chargement
+  bouton.setAttribute("aria-label", chargement ? "Envoi en cours" : "Envoyer")
+  bouton.querySelector("span").textContent = chargement ? "Envoi…" : "Envoyer"
+}
+
+// Un bouton désactivé ou masqué fait perdre le focus au clavier : on le replace
+// sur « Réessayer » après une erreur, sinon dans le champ de saisie.
+function rendreFocus(bulle) {
+  const actif = document.activeElement
+  if (actif && actif !== document.body && actif !== bouton) return
+  if (!bulle.reessayer.hidden) bulle.reessayer.focus()
+  else champ.focus()
+}
+
+function messageReseau() {
+  return navigator.onLine === false
+    ? "Vous semblez hors ligne. Vérifiez votre connexion, puis réessayez."
+    : "Impossible de joindre le serveur."
+}
+
 // Envoie la question et remplit la bulle de l'assistant (aussi utilisé par « Réessayer »).
 async function demander(question, nomPrompt, bulle) {
   enCours = true
-  bouton.disabled = true
+  annule = false
+  etat.textContent = ""
+  majBouton(true)
   boutonNouvelle.disabled = true
-  bulle.contenu.className = STYLES.attente
+  // Les lecteurs d'écran n'annoncent le contenu de la zone qu'une fois la réponse complète.
+  messages.setAttribute("aria-busy", "true")
   // Pendant l'attente, la grenouille de l'avatar sautille à côté du texte.
   bulle.avatar.classList.add(SAUTILLE)
-  bulle.contenu.textContent = "Recherche de la réponse en cours…"
+  const texteAttente = afficherAttente(bulle)
   bulle.heure.textContent = heure()
   bulle.details.textContent = ""
   bulle.copier.hidden = true
   bulle.reessayer.hidden = true
+  annoncer(TEXTE_ATTENTE)
   defiler()
 
-  const controleur = new AbortController()
-  const minuteur = setTimeout(() => controleur.abort(), DELAI_MS)
+  const debut = Date.now()
+  const chrono = setInterval(() => {
+    const secondes = Math.round((Date.now() - debut) / 1000)
+    if (secondes >= AFFICHER_DUREE_APRES_S) texteAttente.textContent = `${TEXTE_ATTENTE} ${secondes} s`
+  }, 1000)
+
+  controleurCourant = new AbortController()
+  const minuteur = setTimeout(() => controleurCourant.abort(), DELAI_MS)
 
   try {
     const res = await fetch("/api/question", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ question, prompt: nomPrompt }),
-      signal: controleur.signal
+      signal: controleurCourant.signal
     })
     const donnees = await res.json().catch(() => ({}))
 
@@ -129,7 +206,15 @@ async function demander(question, nomPrompt, bulle) {
       + (donnees.simulee ? " · RÉPONSE SIMULÉE" : "")
     bulle.copier.hidden = false
     bulle.copier.onclick = async () => {
-      await navigator.clipboard.writeText(donnees.reponse)
+      try {
+        await navigator.clipboard.writeText(donnees.reponse)
+      } catch {
+        // Le presse-papiers est refusé hors d'une page sécurisée ou sans autorisation.
+        etat.textContent = "Copie impossible depuis cette page."
+        setTimeout(() => { if (etat.textContent === "Copie impossible depuis cette page.") etat.textContent = "" }, 4000)
+        return
+      }
+      annoncer("Réponse copiée.")
       // L’étoile se remplit en orange pendant un instant : la réponse est copiée.
       const etoile = bulle.copier.querySelector("svg")
       bulle.copier.title = "Copié"
@@ -142,31 +227,39 @@ async function demander(question, nomPrompt, bulle) {
       }, 1500)
     }
   } catch (err) {
-    afficherErreur(
-      bulle,
-      err.name === "AbortError"
-        ? `Pas de réponse après ${DELAI_MS / 1000} secondes.`
-        : "Impossible de joindre le serveur.",
-      true
-    )
+    let texte = messageReseau()
+    if (err.name === "AbortError") {
+      texte = annule ? "Question annulée." : `Pas de réponse après ${DELAI_MS / 1000} secondes.`
+    }
+    afficherErreur(bulle, texte, true)
   } finally {
+    clearInterval(chrono)
     clearTimeout(minuteur)
+    controleurCourant = null
     bulle.avatar.classList.remove(SAUTILLE)
     enCours = false
-    bouton.disabled = false
+    majBouton(false)
     boutonNouvelle.disabled = false
+    messages.removeAttribute("aria-busy")
     defiler()
+    rendreFocus(bulle)
   }
 }
 
 function envoyer() {
-  if (enCours) return
+  if (enCours) {
+    etat.textContent = "Une réponse est déjà en cours. Patientez ou annulez-la (Échap)."
+    return
+  }
   const question = champ.value.trim()
   if (!question) {
     etat.textContent = "Écrivez une question avant d’envoyer."
+    marquerChampInvalide(true)
+    champ.focus()
     return
   }
   etat.textContent = ""
+  marquerChampInvalide(false)
   accueil.hidden = true
 
   const nomPrompt = choixPrompt.value
@@ -192,12 +285,28 @@ champ.addEventListener("keydown", event => {
   }
 })
 
-champ.addEventListener("input", majCompteur)
+// Échap renonce à la réponse en cours, d'où que soit le focus.
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape" && enCours) {
+    event.preventDefault()
+    annuler()
+  }
+})
+
+champ.addEventListener("input", () => {
+  majCompteur()
+  // L'erreur « question vide » n'a plus lieu d'être dès qu'on écrit.
+  if (champ.hasAttribute("aria-invalid")) {
+    marquerChampInvalide(false)
+    etat.textContent = ""
+  }
+})
 
 boutonNouvelle.addEventListener("click", () => {
   if (enCours) return
   messages.replaceChildren(accueil)
   accueil.hidden = false
   etat.textContent = ""
+  marquerChampInvalide(false)
   champ.focus()
 })
