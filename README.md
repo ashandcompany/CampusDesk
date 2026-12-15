@@ -7,7 +7,8 @@ Première version : un serveur Express envoie la question et les passages AUTH-0
     npm install
     cp .env.example .env        # puis renseignez OPENAI_API_KEY et OPENAI_MODEL
     node controle-api.mjs       # doit afficher « Bonjour »
-    npm start                   # http://localhost:3000
+    npm start                   # génère le CSS puis lance http://localhost:3000
+    npm run watch:css           # (développement) régénère le CSS à chaque modification
     npm run essais              # compare les prompts A et B sur 3 questions
 
 `OPENAI_BASE_URL` est facultatif : vide, le SDK appelle l'API OpenAI ; renseigné, il appelle un fournisseur compatible (les essais du jour 2 ont tourné sur `openai/gpt-oss-20b` par ce biais, à faire valider par l'enseignant).
@@ -21,6 +22,7 @@ Sans clé (ou avec SIMULATION=1), le serveur renvoie des réponses **simulées**
 - `passages.mjs` : AUTH-01 et AUTH-02 en dur (remplacés par `corpus.json` et la recherche au jour 3).
 - `prompts.mjs` : prompts A et B.
 - `essais.mjs` : 3 questions × 2 prompts, résultats dans `resultats/essais-jour2.json` et `.md`.
+- `src/style.css` : source des styles (Tailwind CSS 4). `public/style.css` est généré par `npm run build:css` et n'est pas versionné.
 - `public/` : page web (champ, bouton, zone de réponse, mention IA).
 
 ## Parcours d'une question

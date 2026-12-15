@@ -5,6 +5,9 @@
   "type": "module",
   "private": true,
   "scripts": {
+    "build:css": "tailwindcss -i src/style.css -o public/style.css --minify",
+    "watch:css": "tailwindcss -i src/style.css -o public/style.css --watch",
+    "prestart": "npm run build:css",
     "start": "node server.mjs",
     "controle": "node controle-api.mjs",
     "essais": "node essais.mjs"
@@ -13,5 +16,9 @@
     "dotenv": "^16.4.5",
     "express": "^4.21.2",
     "openai": "^4.77.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "^4.3.5",
+    "tailwindcss": "^4.3.5"
   }
 }

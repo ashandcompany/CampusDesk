@@ -1,0 +1,32 @@
+/* Source des styles. public/style.css est généré à partir de ce fichier :
+   npm run build:css (ou npm run watch:css pendant le développement). */
+@import "tailwindcss";
+
+/* Le preflight de Tailwind retire les marges et tailles par défaut :
+   on les rétablit pour garder l'apparence de la version jour 2. */
+@layer base {
+  h1 { font-size: 2em; font-weight: 700; margin: .67em 0 .25rem; }
+  h2 { font-size: 1.5em; font-weight: 700; margin: .83em 0; }
+  p { margin: 1em 0; }
+}
+
+/* Styles de la page. Dans une couche, ils restent surchargeables
+   par les classes utilitaires de Tailwind. */
+@layer components {
+  body { font-family: system-ui, sans-serif; background: #f6f7f9; color: #1d2330; margin: 0; }
+  main { max-width: 720px; margin: 2rem auto; padding: 0 1rem; }
+  .intro { color: #4a5262; }
+  form { display: grid; gap: .5rem; }
+  textarea { font: inherit; padding: .6rem; border: 1px solid #c5cad3; border-radius: 6px; resize: vertical; background: #fff; }
+  select { border: 1px solid #c5cad3; border-radius: 6px; padding: .2rem .4rem; background: #fff; }
+  .ligne { display: flex; gap: .5rem; align-items: center; }
+  #compteur { margin-left: auto; color: #6b7280; font-size: .9rem; }
+  button { font: inherit; padding: .5rem 1rem; border: 0; border-radius: 6px; background: #2f5bd3; color: #fff; cursor: pointer; justify-self: start; }
+  button:disabled { background: #9aa6c2; cursor: wait; }
+  #reessayer { background: #b45309; }
+  #etat.erreur { color: #b91c1c; }
+  #zone-reponse { background: #fff; border: 1px solid #dde1e8; border-radius: 8px; padding: 1rem; margin-top: 1rem; }
+  #reponse { white-space: pre-wrap; }
+  .details { color: #6b7280; font-size: .85rem; }
+  .avertissement { margin-top: 1.5rem; padding: .6rem .8rem; background: #fff7e0; border-left: 4px solid #d99a00; font-weight: 600; }
+}
