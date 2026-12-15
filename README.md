@@ -10,6 +10,8 @@ Première version : un serveur Express envoie la question et les passages AUTH-0
     npm start                   # http://localhost:3000
     npm run essais              # compare les prompts A et B sur 3 questions
 
+`OPENAI_BASE_URL` est facultatif : vide, le SDK appelle l'API OpenAI ; renseigné, il appelle un fournisseur compatible (les essais du jour 2 ont tourné sur `openai/gpt-oss-20b` par ce biais, à faire valider par l'enseignant).
+
 Sans clé (ou avec SIMULATION=1), le serveur renvoie des réponses **simulées**, étiquetées comme telles. Elles servent à tester l'interface, pas la qualité des réponses.
 
 ## Fichiers
