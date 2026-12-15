@@ -7,33 +7,77 @@ const formulaire = document.getElementById("formulaire")
 const champ = document.getElementById("question")
 const choixPrompt = document.getElementById("prompt")
 const bouton = document.getElementById("bouton")
+const boutonNouvelle = document.getElementById("nouvelle")
 const etat = document.getElementById("etat")
-const reessayer = document.getElementById("reessayer")
-const zoneReponse = document.getElementById("zone-reponse")
-const reponse = document.getElementById("reponse")
-const details = document.getElementById("details")
 const compteur = document.getElementById("compteur")
+const fil = document.getElementById("fil")
+const messages = document.getElementById("messages")
+const accueil = document.getElementById("accueil")
 
-champ.addEventListener("input", () => {
-  compteur.textContent = `${champ.value.trim().length} / 1000`
-})
+let enCours = false
 
-function afficherEtat(message, estErreur = false) {
-  etat.textContent = message
-  etat.classList.toggle("erreur", estErreur)
+// Classes de la bulle de l'assistant selon son état.
+const BULLE = "contenu rounded-2xl rounded-tl-sm bg-white px-4 py-3 shadow-sm"
+const STYLES = {
+  attente: `${BULLE} italic text-slate-500`,
+  reponse: `${BULLE} prose prose-slate max-w-none`,
+  erreur: `${BULLE} text-red-700`
 }
 
-async function envoyer() {
-  const question = champ.value.trim()
-  if (!question) {
-    afficherEtat("Écrivez une question avant d’envoyer.", true)
-    return
-  }
+function heure() {
+  return new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })
+}
 
+function cloner(idModele) {
+  return document.getElementById(idModele).content.firstElementChild.cloneNode(true)
+}
+
+function defiler() {
+  fil.scrollTop = fil.scrollHeight
+}
+
+function majCompteur() {
+  compteur.textContent = `${champ.value.trim().length} / 1000`
+}
+
+function ajouterMessageUtilisateur(question) {
+  const message = cloner("modele-utilisateur")
+  // textContent : la question s'affiche telle quelle, sans être interprétée.
+  message.querySelector(".texte").textContent = question
+  message.querySelector(".heure").textContent = heure()
+  messages.append(message)
+}
+
+function ajouterMessageAssistant() {
+  const message = cloner("modele-assistant")
+  messages.append(message)
+  return {
+    contenu: message.querySelector(".contenu"),
+    heure: message.querySelector(".heure"),
+    details: message.querySelector(".details"),
+    copier: message.querySelector(".copier"),
+    reessayer: message.querySelector(".reessayer")
+  }
+}
+
+function afficherErreur(bulle, texte, reessayable) {
+  bulle.contenu.className = STYLES.erreur
+  bulle.contenu.textContent = texte
+  bulle.reessayer.hidden = !reessayable
+}
+
+// Envoie la question et remplit la bulle de l'assistant (aussi utilisé par « Réessayer »).
+async function demander(question, nomPrompt, bulle) {
+  enCours = true
   bouton.disabled = true
-  reessayer.hidden = true
-  zoneReponse.hidden = true
-  afficherEtat("Recherche de la réponse en cours…")
+  boutonNouvelle.disabled = true
+  bulle.contenu.className = STYLES.attente
+  bulle.contenu.textContent = "Recherche de la réponse en cours…"
+  bulle.heure.textContent = heure()
+  bulle.details.textContent = ""
+  bulle.copier.hidden = true
+  bulle.reessayer.hidden = true
+  defiler()
 
   const controleur = new AbortController()
   const minuteur = setTimeout(() => controleur.abort(), DELAI_MS)
@@ -42,42 +86,83 @@ async function envoyer() {
     const res = await fetch("/api/question", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ question, prompt: choixPrompt.value }),
+      body: JSON.stringify({ question, prompt: nomPrompt }),
       signal: controleur.signal
     })
     const donnees = await res.json().catch(() => ({}))
 
     if (!res.ok) {
-      afficherEtat(donnees.erreur || `Erreur ${res.status}.`, true)
       // Une erreur 400 vient de la question elle-même : réessayer à l’identique ne sert à rien.
-      reessayer.hidden = res.status === 400
+      afficherErreur(bulle, donnees.erreur || `Erreur ${res.status}.`, res.status !== 400)
       return
     }
 
     // Le Markdown est rendu élément par élément (createElement + textContent) :
     // le texte du modèle n’est jamais interprété comme du HTML. Voir markdown.js.
-    afficherMarkdown(reponse, donnees.reponse)
+    bulle.contenu.className = STYLES.reponse
+    afficherMarkdown(bulle.contenu, donnees.reponse)
+
     const tokens = typeof donnees.tokens === "object" ? `${donnees.tokens.total} tokens` : "tokens non disponibles"
-    details.textContent = `Prompt ${donnees.prompt} · ${donnees.modele} · ${donnees.duree_ms} ms · ${tokens}`
+    bulle.details.textContent = `Prompt ${donnees.prompt} · ${donnees.modele} · ${donnees.duree_ms} ms · ${tokens}`
       + (donnees.simulee ? " · RÉPONSE SIMULÉE" : "")
-    zoneReponse.hidden = false
-    afficherEtat("")
+    bulle.copier.hidden = false
+    bulle.copier.onclick = () => navigator.clipboard.writeText(donnees.reponse)
   } catch (err) {
-    afficherEtat(
+    afficherErreur(
+      bulle,
       err.name === "AbortError"
         ? `Pas de réponse après ${DELAI_MS / 1000} secondes.`
         : "Impossible de joindre le serveur.",
       true
     )
-    reessayer.hidden = false
   } finally {
     clearTimeout(minuteur)
+    enCours = false
     bouton.disabled = false
+    boutonNouvelle.disabled = false
+    defiler()
   }
+}
+
+function envoyer() {
+  if (enCours) return
+  const question = champ.value.trim()
+  if (!question) {
+    etat.textContent = "Écrivez une question avant d’envoyer."
+    return
+  }
+  etat.textContent = ""
+  accueil.hidden = true
+
+  const nomPrompt = choixPrompt.value
+  ajouterMessageUtilisateur(question)
+  const bulle = ajouterMessageAssistant()
+  bulle.reessayer.onclick = () => { if (!enCours) demander(question, nomPrompt, bulle) }
+
+  champ.value = ""
+  majCompteur()
+  demander(question, nomPrompt, bulle)
 }
 
 formulaire.addEventListener("submit", event => {
   event.preventDefault()
   envoyer()
 })
-reessayer.addEventListener("click", envoyer)
+
+// Entrée envoie, Maj+Entrée va à la ligne.
+champ.addEventListener("keydown", event => {
+  if (event.key === "Enter" && !event.shiftKey && !event.isComposing) {
+    event.preventDefault()
+    envoyer()
+  }
+})
+
+champ.addEventListener("input", majCompteur)
+
+boutonNouvelle.addEventListener("click", () => {
+  if (enCours) return
+  messages.replaceChildren(accueil)
+  accueil.hidden = false
+  etat.textContent = ""
+  champ.focus()
+})
