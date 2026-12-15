@@ -20,6 +20,15 @@
   src: url("/fonts/adelia.otf") format("opentype");
   font-display: swap;
 }
+/* La virgule, le trait d'union et le point d'interrogation d'Adelia sont trop fins :
+   ces trois caractères (et eux seuls, grâce à unicode-range) viennent de « Luckiest Guy »,
+   aussi grasse et arrondie (licence Apache 2.0 : public/fonts/luckiest-guy-LICENSE.txt). */
+@font-face {
+  font-family: "Adelia Ponctuation";
+  src: url("/fonts/luckiest-guy.ttf") format("truetype");
+  unicode-range: U+002C, U+002D, U+003F;
+  font-display: swap;
+}
 
 /* Police « Nunito » (licence SIL OFL 1.1 : public/fonts/nunito-OFL.txt) pour tout le reste du texte :
    arrondie mais lisible sur des paragraphes entiers. Fichiers « variables » : une seule
@@ -42,7 +51,7 @@
 @theme {
   --font-sans: "Nunito", ui-rounded, "Segoe UI", system-ui, sans-serif;
   --font-mignon: "Crafty Girls", ui-rounded, "Segoe UI", system-ui, sans-serif;
-  --font-titre: "Adelia", "Crafty Girls", ui-rounded, "Segoe UI", system-ui, sans-serif;
+  --font-titre: "Adelia Ponctuation", "Adelia", "Crafty Girls", ui-rounded, "Segoe UI", system-ui, sans-serif;
 
   /* Ombre discrète, franche et sans flou, réservée aux bulles et à la zone de saisie */
   --shadow-autocollant: 2px 2px 0 rgb(60 102 80 / 0.2);
