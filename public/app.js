@@ -1,4 +1,5 @@
-const DELAI_MS = 30000
+// Un peu plus que le délai du serveur (30 s), pour recevoir son message d’erreur 504.
+const DELAI_MS = 35000
 
 const formulaire = document.getElementById("formulaire")
 const champ = document.getElementById("question")
@@ -61,7 +62,7 @@ async function envoyer() {
   } catch (err) {
     afficherEtat(
       err.name === "AbortError"
-        ? "Pas de réponse après 30 secondes."
+        ? `Pas de réponse après ${DELAI_MS / 1000} secondes.`
         : "Impossible de joindre le serveur.",
       true
     )
