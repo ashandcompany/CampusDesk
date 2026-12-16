@@ -22,6 +22,7 @@ Sans clé (ou avec SIMULATION=1), le serveur renvoie des réponses **simulées**
 - `server.mjs` : serveur Express, sert `public/` et la route POST `/api/question`.
 - `assistant.mjs` : validation de la question, construction de l'entrée, appel au modèle (délai 30 s, pas de nouvel essai automatique).
 - `passages.mjs` : AUTH-01 et AUTH-02 en dur (remplacés par `corpus.json` et la recherche au jour 3).
+- `indexer.mjs` : calcule un embedding par passage de `corpus.json` et écrit `index.json`, avec le nom du modèle. Le modèle, `Xenova/multilingual-e5-small`, tourne en local avec `@huggingface/transformers` (ni clé ni API ; téléchargé au premier lancement) à la place de `text-embedding-3-small` prévu par la consigne. Préfixe `passage: ` pour les passages, `query: ` pour les questions. `node indexer.mjs`, puis à chaque modification du corpus.
 - `prompts.mjs` : prompts A et B.
 - `essais.mjs` : 3 questions × 2 prompts, résultats dans `resultats/essais-jour2.json` et `.md`. Avec un fichier de questions (`node essais.mjs questions-pieges.json`), écrit `resultats/essais-questions-pieges.json` et `.md` sans toucher au fichier du jour 2. Options : `--ids=a,b` (ne repose que ces questions et fusionne dans le fichier existant), `--pause=ms` (7 000 par défaut), `--tout` (inclut les questions du jour 4).
 - `questions-pieges.json` : questions où au moins un prompt échoue, avec résultat et sources attendus (champ `jour` : 2 = jouable avec AUTH-01 et AUTH-02, 4 = demande d'autres passages).
