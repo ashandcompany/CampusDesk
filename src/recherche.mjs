@@ -1,5 +1,5 @@
 // Retrouve les passages de index.json les plus proches d'une question.
-// En ligne de commande : node recherche.mjs "Comment exporter mes tickets ?"
+// En ligne de commande : node src/recherche.mjs "Comment exporter mes tickets ?"
 import { readFile } from "node:fs/promises"
 import { pathToFileURL } from "node:url"
 import { MODELE, calculerVecteur } from "./embeddings.mjs"
@@ -26,7 +26,7 @@ export function score(a, b) {
 }
 
 export async function rechercher(question) {
-  const index = JSON.parse(await readFile(new URL("index.json", import.meta.url), "utf8"))
+  const index = JSON.parse(await readFile(new URL("../donnees/index.json", import.meta.url), "utf8"))
   if (index.modele !== MODELE) {
     throw new Error(`index.json vient du modèle ${index.modele} : relancez node indexer.mjs.`)
   }
@@ -41,7 +41,7 @@ export async function rechercher(question) {
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const question = process.argv.slice(2).join(" ").trim()
   if (!question) {
-    console.error('Usage : node recherche.mjs "votre question"')
+    console.error('Usage : node src/recherche.mjs "votre question"')
     process.exit(1)
   }
   for (const p of await rechercher(question)) {

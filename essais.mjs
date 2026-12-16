@@ -2,7 +2,7 @@
 // Chaque appel reçoit les trois passages retrouvés par la recherche.
 // Lancement : node essais.mjs  → écrit resultats/essais-depart.json et .md
 //
-// Avec un fichier de questions : node essais.mjs questions-pieges.json
+// Avec un fichier de questions : node essais.mjs questions/questions-pieges.json
 //   → écrit resultats/essais-questions-pieges.json et .md .
 //   Seules les questions dont "jour" vaut 2 ou moins (ou absent) sont posées ; --tout les pose toutes.
 //
@@ -13,7 +13,7 @@
 //   --pause=ms  attente entre deux appels (7000 par défaut : le fournisseur limite à 10 requêtes par minute).
 import { readFile, writeFile, mkdir } from "node:fs/promises"
 import { basename } from "node:path"
-import { repondre, SIMULATION } from "./assistant.mjs"
+import { repondre, SIMULATION } from "./src/assistant.mjs"
 
 const args = process.argv.slice(2)
 const tout = args.includes("--tout")
@@ -97,7 +97,7 @@ for (const r of resultats) {
     ...(parId.get(r.essai)?.attendu
       ? [`Attendu : ${parId.get(r.essai).attendu}`, `Sources attendues : ${parId.get(r.essai).sources_attendues.join(", ") || "aucune"}`, `Piège : ${parId.get(r.essai).piege}`, ``]
       : []),
-    `Respecte le résultat attendu ? Sources correctes ? Rien d’inventé ? (à remplir, voir grille-notation.md)`,
+    `Respecte le résultat attendu ? Sources correctes ? Rien d’inventé ? (à remplir, voir resultats/grille-notation.md)`,
     ``
   )
 }

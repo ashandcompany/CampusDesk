@@ -1,4 +1,4 @@
-// Modèle d'embeddings commun à indexer.mjs et recherche.mjs : les passages et les
+// Modèle d'embeddings commun à indexer.mjs et src/recherche.mjs : les passages et les
 // questions doivent passer par le même modèle pour que leurs vecteurs soient comparables.
 import { pipeline } from "@huggingface/transformers"
 

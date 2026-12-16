@@ -5,7 +5,7 @@ import assert from "node:assert/strict"
 // Le mode simulé est fixé à l'import : on le force avant de charger le module,
 // pour qu'aucun test ne puisse appeler l'API, même si un .env contient une clé.
 process.env.SIMULATION = "1"
-const { validerQuestion, construireEntree, verifierCitations, repondre, LONGUEUR_MAX, SIMULATION } = await import("../assistant.mjs")
+const { validerQuestion, construireEntree, verifierCitations, repondre, LONGUEUR_MAX, SIMULATION } = await import("../src/assistant.mjs")
 
 const PASSAGES = [
   { id: "AUTH-01", titre: "Durée du lien", version: 1, texte: "Texte un.", score: 0.9 },

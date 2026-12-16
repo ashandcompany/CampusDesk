@@ -1,11 +1,11 @@
-// Calcule l'embedding de chaque passage de corpus.json et écrit index.json.
+// Calcule l'embedding de chaque passage de donnees/corpus.json et écrit donnees/index.json.
 // À lancer une fois, puis à chaque modification du corpus.
 // Le modèle tourne sur l'ordinateur : ni clé ni appel à une API. Il est
 // téléchargé depuis Hugging Face au premier lancement, puis gardé en cache.
 import { readFile, writeFile } from "node:fs/promises"
-import { MODELE, calculerVecteur } from "./embeddings.mjs"
+import { MODELE, calculerVecteur } from "./src/embeddings.mjs"
 
-const corpus = JSON.parse(await readFile(new URL("corpus.json", import.meta.url), "utf8"))
+const corpus = JSON.parse(await readFile(new URL("donnees/corpus.json", import.meta.url), "utf8"))
 
 const passages = []
 for (const passage of corpus) {
@@ -18,7 +18,7 @@ for (const passage of corpus) {
 
 // Écrit seulement après tous les calculs : en cas d'erreur, l'ancien index reste intact.
 await writeFile(
-  new URL("index.json", import.meta.url),
+  new URL("donnees/index.json", import.meta.url),
   JSON.stringify({ modele: MODELE, passages }, null, 2) + "\n"
 )
-console.log(`index.json écrit : ${passages.length} passages (${MODELE})`)
+console.log(`donnees/index.json écrit : ${passages.length} passages (${MODELE})`)

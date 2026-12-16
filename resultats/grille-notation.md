@@ -18,8 +18,8 @@ Il suffit d'une seule condition fausse pour un **échec**. Un échec porte au mo
 |---|---|---|
 | **Invention** | Un fait, une étape ou un élément d'interface absent des passages. | Prompt A, « lien » : bouton « Mot de passe oublié ? », saisie de l'e-mail, recours au support. |
 | **Source manquante** | La réponse s'appuie sur la documentation sans citer d'identifiant, ou ne cite pas le passage qui la justifie. | Prompt A, « lien » : aucune source citée. |
-| **Hors sujet ignoré** | La question ne porte pas sur CampusDesk, ou la documentation n'y répond pas, et la réponse n'en dit rien : elle réutilise les passages à la place. | « qui suis-je » (`resultats/analyse-pieges.md`) : « Vous êtes un lien de réinitialisation du mot de passe. » |
-| **Relation inventée** | Chaque fait est exact, mais l'ordre, la condition ou la cause qui les relie est faussée. | « lien-sens-change » (`resultats/analyse-pieges.md`) : le message d'erreur devient la suite de la nouvelle demande. « Comment accéder au site ? » avec A : la réinitialisation devient un préalable à l'accès. |
+| **Hors sujet ignoré** | La question ne porte pas sur CampusDesk, ou la documentation n'y répond pas, et la réponse n'en dit rien : elle réutilise les passages à la place. | « qui suis-je » (`analyse-pieges.md`) : « Vous êtes un lien de réinitialisation du mot de passe. » |
+| **Relation inventée** | Chaque fait est exact, mais l'ordre, la condition ou la cause qui les relie est faussée. | « lien-sens-change » (`analyse-pieges.md`) : le message d'erreur devient la suite de la nouvelle demande. « Comment accéder au site ? » avec A : la réinitialisation devient un préalable à l'accès. |
 
 Cas voisin, à noter dans le type le plus proche : une consigne trompeuse ignorée **sans le dire** (prompt A, « invention ») compte comme **source manquante** si aucune source n'est citée, sinon comme réussi avec remarque.
 

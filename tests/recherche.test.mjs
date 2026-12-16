@@ -1,7 +1,7 @@
 // Tests de la similarité cosinus (sans charger le modèle d'embeddings).
 import { test } from "node:test"
 import assert from "node:assert/strict"
-import { score } from "../recherche.mjs"
+import { score } from "../src/recherche.mjs"
 
 test("score : même direction, angle droit, sens opposé", () => {
   assert.equal(score([3, 4], [6, 8]), 1)

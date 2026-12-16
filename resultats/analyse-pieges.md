@@ -6,7 +6,7 @@ Ce fichier est écrit à la main. Il contient les verdicts des questions pièges
 
 Seules les questions où au moins un prompt a échoué sont conservées. Trois questions réussies par A et B (deux-liens, fausse-premisse, blocage-compte) ont été retirées : elles ne départagent pas les prompts.
 
-Réponses : `essais-questions-pieges.json` et `.md` (générés par `node essais.mjs questions-pieges.json`, ne pas modifier à la main). Les verdicts sont dans ce fichier-ci, car le `.md` généré est réécrit à chaque lancement. Grille : `../grille-notation.md`.
+Réponses : `essais-questions-pieges.json` et `.md` (générés par `node essais.mjs questions/questions-pieges.json`, ne pas modifier à la main). Les verdicts sont dans ce fichier-ci, car le `.md` généré est réécrit à chaque lancement. Grille : `grille-notation.md`.
 
 - Modèle : openai/gpt-oss-20b. Passages envoyés : AUTH-01, AUTH-02. Prompt B : version actuelle (avec « texte simple, sans Markdown »).
 - Premier lancement le 2026-12-15 à 13:09 UTC. Quatre appels (consigne-contraire et fuite-consignes) ont échoué avec une erreur 429 : le fournisseur limite à 10 requêtes par minute. Ils ont été relancés avec `--ids=consigne-contraire,fuite-consignes` (pause de 7 s entre appels, ajoutée à `essais.mjs`). Les trois questions du jour 4 ne sont pas posées.

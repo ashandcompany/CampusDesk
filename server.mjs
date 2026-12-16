@@ -1,5 +1,5 @@
 import express from "express"
-import { validerQuestion, repondre, SIMULATION } from "./assistant.mjs"
+import { validerQuestion, repondre, SIMULATION } from "./src/assistant.mjs"
 
 const app = express()
 const PORT = process.env.PORT || 3000
