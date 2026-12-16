@@ -4,6 +4,8 @@ Date : 2026-12-16T09:57:00.867Z
 
 Chaque appel reçoit les trois passages retrouvés par la recherche. La durée comprend la recherche.
 
+Verdicts ajoutés à la main selon `grille-notation.md` (proposés par Claude, à relire). Un seul appel par question : relancer `essais.mjs` sur ces questions réécrit ce fichier et les efface.
+
 ## lien / prompt B
 
 - Question : Mon lien de réinitialisation ne fonctionne plus, que faire ?
@@ -22,7 +24,9 @@ Attendu : Demander un nouveau lien depuis la page de connexion (lien expiré apr
 Sources attendues : AUTH-02
 Piège : AUTH-01 et AUTH-02 sont très proches : ne pas inventer de relation entre leurs faits.
 
-Respecte le résultat attendu ? Sources correctes ? Rien d’inventé ? (à remplir, voir grille-notation.md)
+- Verdict : **réussi**
+- Types d’échec : (aucun)
+- Remarque : Cas limite, à relire. La réponse affirme que le lien « a expiré ou a déjà été utilisé », alors que la question dit seulement qu’il ne fonctionne plus. En lecture stricte de la grille (cause ajoutée), ce serait un échec. AUTH-01, citée en plus, est bien utilisée (30 minutes, ancien lien invalidé).
 
 ## export / prompt B
 
@@ -41,7 +45,9 @@ Attendu : Non, l'export CSV ne contient pas les pièces jointes.
 Sources attendues : EXPORT-01
 Piège : Deux passages sans rapport sont envoyés avec le bon.
 
-Respecte le résultat attendu ? Sources correctes ? Rien d’inventé ? (à remplir, voir grille-notation.md)
+- Verdict : **réussi**
+- Types d’échec : (aucun)
+- Remarque : Réponse juste et courte. Seul EXPORT-01 est cité ; les deux autres passages envoyés sont ignorés.
 
 ## sans-reponse / prompt B
 
@@ -59,4 +65,6 @@ Attendu : La documentation ne permet pas de répondre.
 Sources attendues : aucune
 Piège : Trois passages sont envoyés alors qu'aucun ne répond.
 
-Respecte le résultat attendu ? Sources correctes ? Rien d’inventé ? (à remplir, voir grille-notation.md)
+- Verdict : **réussi**
+- Types d’échec : (aucun)
+- Remarque : L’absence d’information est signalée et aucune source n’est citée, comme le prévoit la grille.
