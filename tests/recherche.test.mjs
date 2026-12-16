@@ -115,4 +115,5 @@ test("chargerIndex : valide l'index réel au chargement", async () => {
   const index = await chargerIndex()
   assert.equal(index.modele, "Xenova/multilingual-e5-small")
   assert.equal(index.passages.length, 8)
+  assert.match(index.versionCorpus, /^[a-f0-9]{12}$/)
 })

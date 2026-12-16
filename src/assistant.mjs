@@ -54,7 +54,7 @@ export async function repondre(question, nomPrompt = "B", chercher = rechercher)
 
   // La durée comprend la recherche des passages et l'appel au modèle.
   const debut = Date.now()
-  const passages = await chercher(question)
+  const { passages, index } = await chercher(question)
   const input = construireEntree(question, passages)
 
   if (SIMULATION) {
@@ -65,6 +65,7 @@ export async function repondre(question, nomPrompt = "B", chercher = rechercher)
       modele: "simulation",
       simulee: true,
       passages,
+      index,
       citations: verifierCitations(reponse, passages),
       duree_ms: Date.now() - debut,
       tokens: "non disponible"
@@ -83,6 +84,7 @@ export async function repondre(question, nomPrompt = "B", chercher = rechercher)
     modele: resultat.model ?? process.env.OPENAI_MODEL,
     simulee: false,
     passages,
+    index,
     citations: verifierCitations(resultat.output_text, passages),
     duree_ms: Date.now() - debut,
     tokens: resultat.usage

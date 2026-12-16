@@ -46,7 +46,7 @@ Sans clé (ou avec SIMULATION=1), le serveur renvoie des réponses **simulées**
 ### `src/` : le code de l’application
 
 - `assistant.mjs` : validation de la question, construction de l'entrée, appel au modèle (délai 30 s, pas de nouvel essai automatique).
-- `recherche.mjs` : `rechercher(question)` vérifie que l'index correspond au modèle et au corpus actuels, contrôle les dimensions des vecteurs, puis renvoie jusqu'aux trois passages les mieux classés avec un score d'au moins 0,80.
+- `recherche.mjs` : `rechercher(question)` vérifie que l'index correspond au modèle et au corpus actuels, contrôle les dimensions des vecteurs, puis renvoie `{ passages, index }` : jusqu'à trois passages avec un score d'au moins 0,80 et les métadonnées du modèle et du corpus (empreinte SHA-256 courte).
 - `embeddings.mjs` : modèle d'embeddings commun à l'indexation et à la recherche, avec `@huggingface/transformers`. Préfixe `passage: ` pour les passages, `query: ` pour les questions.
 - `prompts.mjs` : prompts A et B.
 - `src/style.css` : source des styles (Tailwind CSS 4). Les couleurs du thème (`--color-*`) sont relevées sur le logo, `public/logo.png` (et `public/favicon.png`). Police des titres et du bouton Envoyer : `public/fonts/adelia.otf` (Adelia, Fahri Studio, « All Rights Reserved », aucune licence fournie : à vérifier avant toute publication), dont la virgule, le trait d'union et le point d'interrogation viennent de `public/fonts/luckiest-guy.ttf` (Luckiest Guy, licence Apache 2.0 jointe). Police du reste du texte : `public/fonts/nunito.ttf` et `nunito-italic.ttf` (Nunito, licence SIL OFL 1.1 jointe dans `public/fonts/nunito-OFL.txt`). `public/style.css` est généré par `npm run build:css` et n'est pas versionné.
@@ -78,7 +78,7 @@ Sans clé (ou avec SIMULATION=1), le serveur renvoie des réponses **simulées**
 1. La page envoie `{ question, prompt }` en JSON.
 2. Le serveur vérifie que c'est du texte, retire les espaces aux extrémités, refuse une question vide ou de plus de 1 000 caractères (erreur 400, sans appel au modèle).
 3. `rechercher(question)` vérifie le modèle d’embeddings, la fraîcheur du corpus et les dimensions des vecteurs, puis ne conserve que les passages ayant un score d’au moins 0,80 (maximum trois). Si aucun passage ne franchit le seuil, aucun n’est envoyé au modèle. Le prompt choisi est envoyé en `instructions`, les passages et la question en `input` (passages entre balises `<passages>`). Les identifiants cités dans la réponse sont comparés à ceux des passages envoyés.
-4. La page affiche la réponse (Markdown rendu sans `innerHTML`, voir `public/markdown.js`), les passages avec leurs scores, plus le prompt, le modèle, la durée et les tokens.
+4. La page affiche la réponse (Markdown rendu sans `innerHTML`, voir `public/markdown.js`), distingue les passages cités des passages seulement envoyés et montre l'empreinte de version du corpus avec le prompt, le modèle, la durée et les tokens. L'avertissement « Réponse générée par IA, vérifiez les sources » reste affiché dans l'interface, y compris en mode simulé.
 5. Erreur API ou attente de plus de 30 s : message d'erreur et bouton Réessayer.
 
 ## Suppositions à valider

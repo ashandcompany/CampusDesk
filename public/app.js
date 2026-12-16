@@ -115,14 +115,14 @@ function creer(balise, classes, texte) {
 // Sous la réponse : les passages envoyés au modèle, leur score et ceux que la réponse cite.
 function afficherSources(zone, passages, citations) {
   zone.replaceChildren(creer("p", "font-semibold", passages.length
-    ? "Passages retrouvés"
+    ? "Passages envoyés au modèle"
     : "Aucun passage n’a atteint le seuil de fiabilité (0,80)."))
   for (const passage of passages) {
     const bloc = creer("details", "rounded-2xl border border-sarcelle/15 bg-white px-3 py-1.5")
     const score = passage.score.toLocaleString("fr-FR", { minimumFractionDigits: 3, maximumFractionDigits: 3 })
-    const cite = citations.citees.includes(passage.id) ? " · cité" : ""
+    const cite = citations.citees.includes(passage.id) ? "Cité dans la réponse" : "Envoyé, non cité"
     bloc.append(
-      creer("summary", "cursor-pointer", `${passage.id} · ${passage.titre} · score ${score}${cite}`),
+      creer("summary", "cursor-pointer", `${passage.id} · ${passage.titre} · score ${score} · ${cite}`),
       creer("p", "mt-1", passage.texte)
     )
     zone.append(bloc)
@@ -235,7 +235,10 @@ async function demander(question, nomPrompt, bulle) {
     afficherSources(bulle.sources, donnees.passages, donnees.citations)
 
     const tokens = typeof donnees.tokens === "object" ? `${donnees.tokens.total} tokens` : "tokens non disponibles"
-    bulle.details.textContent = `Prompt ${donnees.prompt} · ${donnees.modele} · ${donnees.duree_ms} ms · ${tokens}`
+    const versionCorpus = donnees.index?.versionCorpus
+      ? ` · Version corpus ${donnees.index.versionCorpus}`
+      : ""
+    bulle.details.textContent = `Prompt ${donnees.prompt} · ${donnees.modele} · ${donnees.duree_ms} ms · ${tokens}${versionCorpus}`
       + (donnees.simulee ? " · RÉPONSE SIMULÉE" : "")
     bulle.copier.hidden = false
     bulle.copier.onclick = async () => {

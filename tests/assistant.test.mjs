@@ -11,8 +11,9 @@ const PASSAGES = [
   { id: "AUTH-01", titre: "Durée du lien", version: 1, texte: "Texte un.", score: 0.9 },
   { id: "EXPORT-01", titre: "Exporter la liste", version: 1, texte: "Texte deux.", score: 0.8 }
 ]
+const INDEX = { modele: "Xenova/multilingual-e5-small", versionCorpus: "a1b2c3d4e5f6" }
 // Remplace la recherche : le modèle d'embeddings n'est pas chargé pendant les tests.
-const chercher = async () => PASSAGES
+const chercher = async () => ({ passages: PASSAGES, index: INDEX })
 
 test("le mode simulé est actif pendant les tests", () => {
   assert.equal(SIMULATION, true)
@@ -125,6 +126,7 @@ test("repondre en simulation renvoie une réponse étiquetée, sans appel API", 
   assert.match(r.reponse, /^\[RÉPONSE SIMULÉE, aucun appel API\]/)
   assert.ok(r.reponse.includes("Ma question ?"))
   assert.deepEqual(r.passages, PASSAGES)
+  assert.deepEqual(r.index, INDEX)
   assert.deepEqual(r.citations, { citees: [], inconnues: [] })
   assert.equal(r.tokens, "non disponible")
   assert.equal(typeof r.duree_ms, "number")

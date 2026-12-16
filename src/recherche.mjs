@@ -1,6 +1,7 @@
 // Retrouve les passages de index.json les plus proches d'une question.
 // En ligne de commande : node src/recherche.mjs "Comment exporter mes tickets ?"
 import { readFile } from "node:fs/promises"
+import { createHash } from "node:crypto"
 import { pathToFileURL } from "node:url"
 import { MODELE, calculerVecteur } from "./embeddings.mjs"
 
@@ -129,14 +130,24 @@ export async function chargerIndex(
     }
     throw err
   }
-  return validerIndex(index, corpus)
+  const indexValide = validerIndex(index, corpus)
+  return {
+    ...indexValide,
+    versionCorpus: createHash("sha256").update(JSON.stringify(corpus)).digest("hex").slice(0, 12)
+  }
 }
 
 export async function rechercher(question) {
   const index = await chargerIndex()
   // « query: » : préfixe attendu par les modèles E5 pour les questions.
   const vecteurQuestion = await calculerVecteur(`query: ${question}`)
-  return classerPassages(vecteurQuestion, index.passages)
+  return {
+    passages: classerPassages(vecteurQuestion, index.passages),
+    index: {
+      modele: index.modele,
+      versionCorpus: index.versionCorpus
+    }
+  }
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
@@ -145,7 +156,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     console.error('Usage : node src/recherche.mjs "votre question"')
     process.exit(1)
   }
-  const passages = await rechercher(question)
+  const { passages } = await rechercher(question)
   if (passages.length === 0) {
     const seuil = SEUIL_MINIMUM.toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })
     console.log(`Aucun passage n’a atteint le seuil de fiabilité (${seuil}).`)
