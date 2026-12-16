@@ -24,7 +24,7 @@ La recherche se fait sur l'ordinateur ; seule la rédaction de la réponse passe
     npm run watch:css           # (développement) régénère le CSS à chaque modification
     npm run essais              # compare les prompts A et B sur 3 questions
     node essais.mjs questions/questions-pieges.json   # idem sur les questions pièges (voir « Essais »)
-    npm test                    # tests sans appel API (affichage Markdown, similarité, assistant.mjs)
+    npm test                    # tests sans appel API (Markdown, RAG, assistant.mjs, route Express)
 
 `OPENAI_BASE_URL` est facultatif : vide, le SDK appelle l'API OpenAI ; renseigné, il appelle un fournisseur compatible (les essais ont tourné sur `openai/gpt-oss-20b` chez Groq, à faire valider par l'enseignant).
 
@@ -71,7 +71,7 @@ Sans clé (ou avec SIMULATION=1), le serveur renvoie des réponses **simulées**
 
 - `public/` : page web en forme de conversation (barre latérale, fil de messages, zone de saisie, mention IA). Chaque question est envoyée seule : le serveur ne reçoit pas les messages précédents. Attente : temps écoulé après 5 s, bouton Annuler (ou Échap), annonce pour les lecteurs d'écran. Erreurs : message dans la bulle avec Réessayer, hors ligne signalé. Clavier : lien d'accès à la saisie, contour de focus visible, focus replacé après chaque réponse.
 - `public/markdown.js` : affiche le Markdown de la réponse en créant les éléments un par un (`createElement` + `textContent`, jamais `innerHTML`) : le HTML écrit par le modèle reste du texte et les liens ne sont pas cliquables. Sous-ensemble géré : paragraphes, titres, listes simples, citations, code, gras, italique. Tests dans `tests/markdown.test.mjs`.
-- `tests/` : `markdown.test.mjs` (affichage), `recherche.test.mjs` (similarité cosinus) et `assistant.test.mjs` (validation, construction de l'entrée, mode simulé).
+- `tests/` : `markdown.test.mjs` (affichage), `recherche.test.mjs` (similarité cosinus et classement), `assistant.test.mjs` (validation, construction de l'entrée, mode simulé) et `server.test.mjs` (route HTTP Express, erreurs JSON et validation).
 
 ## Parcours d'une question
 
