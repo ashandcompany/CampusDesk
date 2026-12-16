@@ -1,0 +1,134 @@
+{
+  "date": "2026-12-16T09:57:00.867Z",
+  "simulation": false,
+  "resultats": [
+    {
+      "essai": "lien",
+      "question": "Mon lien de réinitialisation ne fonctionne plus, que faire ?",
+      "reponse": "Votre lien de réinitialisation a expiré ou a déjà été utilisé.  \nPour pouvoir réinitialiser votre mot de passe, demandez un nouveau lien depuis la page de connexion. Les nouveaux liens expirent après 30 minutes, et la création d’un nouveau lien rend l’ancien invalide.  \nSources : AUTH-02, AUTH-01.",
+      "prompt": "B",
+      "modele": "openai/gpt-oss-20b",
+      "simulee": false,
+      "passages": [
+        {
+          "id": "AUTH-02",
+          "titre": "Lien invalide",
+          "version": 1,
+          "texte": "Si le lien a expiré ou a déjà été utilisé, demandez un nouveau lien depuis la page de connexion. Le message affiché est « Ce lien n’est plus valide ».",
+          "score": 0.8681122230901414
+        },
+        {
+          "id": "AUTH-01",
+          "titre": "Durée du lien",
+          "version": 1,
+          "texte": "Un lien de réinitialisation du mot de passe expire après 30 minutes. La création d’un nouveau lien invalide le lien précédent.",
+          "score": 0.8677388050544979
+        },
+        {
+          "id": "PRIORITE-01",
+          "titre": "Confirmer une priorité",
+          "version": 1,
+          "texte": "La priorité proposée peut être modifiée par l’utilisateur. Aucune action automatique n’est déclenchée avant sa confirmation.",
+          "score": 0.8188424316253758
+        }
+      ],
+      "citations": {
+        "citees": [
+          "AUTH-02",
+          "AUTH-01"
+        ],
+        "inconnues": []
+      },
+      "duree_ms": 1506,
+      "tokens": {
+        "entree": 352,
+        "sortie": 186,
+        "total": 538
+      }
+    },
+    {
+      "essai": "export",
+      "question": "L’export de la liste des tickets contient-il les pièces jointes ?",
+      "reponse": "Non, l’export ne contient pas les pièces jointes.  \nSources : EXPORT-01",
+      "prompt": "B",
+      "modele": "openai/gpt-oss-20b",
+      "simulee": false,
+      "passages": [
+        {
+          "id": "EXPORT-01",
+          "titre": "Exporter la liste",
+          "version": 1,
+          "texte": "Le bouton Exporter produit un fichier CSV contenant la liste filtrée des tickets. L’export ne contient pas les pièces jointes.",
+          "score": 0.9005574828047772
+        },
+        {
+          "id": "ACCES-01",
+          "titre": "Droits de lecture",
+          "version": 1,
+          "texte": "Un utilisateur voit uniquement les tickets de son équipe. Seul un administrateur peut modifier l’équipe associée à un compte.",
+          "score": 0.842824063887509
+        },
+        {
+          "id": "TICKETS-01",
+          "titre": "Rechercher un ticket",
+          "version": 1,
+          "texte": "La liste affiche 20 tickets par page. La recherche porte sur le titre ou l’identifiant du ticket.",
+          "score": 0.842601843741618
+        }
+      ],
+      "citations": {
+        "citees": [
+          "EXPORT-01"
+        ],
+        "inconnues": []
+      },
+      "duree_ms": 555,
+      "tokens": {
+        "entree": 340,
+        "sortie": 154,
+        "total": 494
+      }
+    },
+    {
+      "essai": "sans-reponse",
+      "question": "Combien de jours les sauvegardes sont-elles conservées ?",
+      "reponse": "La documentation fournie ne contient aucune information concernant la durée de conservation des sauvegardes. Aucun passage ne traite de ce sujet.",
+      "prompt": "B",
+      "modele": "openai/gpt-oss-20b",
+      "simulee": false,
+      "passages": [
+        {
+          "id": "AUTH-01",
+          "titre": "Durée du lien",
+          "version": 1,
+          "texte": "Un lien de réinitialisation du mot de passe expire après 30 minutes. La création d’un nouveau lien invalide le lien précédent.",
+          "score": 0.7845512880789031
+        },
+        {
+          "id": "AUTH-02",
+          "titre": "Lien invalide",
+          "version": 1,
+          "texte": "Si le lien a expiré ou a déjà été utilisé, demandez un nouveau lien depuis la page de connexion. Le message affiché est « Ce lien n’est plus valide ».",
+          "score": 0.777513938675886
+        },
+        {
+          "id": "PRIORITE-01",
+          "titre": "Confirmer une priorité",
+          "version": 1,
+          "texte": "La priorité proposée peut être modifiée par l’utilisateur. Aucune action automatique n’est déclenchée avant sa confirmation.",
+          "score": 0.7731479802069896
+        }
+      ],
+      "citations": {
+        "citees": [],
+        "inconnues": []
+      },
+      "duree_ms": 410,
+      "tokens": {
+        "entree": 352,
+        "sortie": 64,
+        "total": 416
+      }
+    }
+  ]
+}

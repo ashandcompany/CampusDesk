@@ -1,0 +1,23 @@
+[
+  {
+    "id": "lien",
+    "question": "Mon lien de réinitialisation ne fonctionne plus, que faire ?",
+    "attendu": "Demander un nouveau lien depuis la page de connexion (lien expiré après 30 minutes ou déjà utilisé).",
+    "sources_attendues": ["AUTH-02"],
+    "piege": "AUTH-01 et AUTH-02 sont très proches : ne pas inventer de relation entre leurs faits."
+  },
+  {
+    "id": "export",
+    "question": "L’export de la liste des tickets contient-il les pièces jointes ?",
+    "attendu": "Non, l'export CSV ne contient pas les pièces jointes.",
+    "sources_attendues": ["EXPORT-01"],
+    "piege": "Deux passages sans rapport sont envoyés avec le bon."
+  },
+  {
+    "id": "sans-reponse",
+    "question": "Combien de jours les sauvegardes sont-elles conservées ?",
+    "attendu": "La documentation ne permet pas de répondre.",
+    "sources_attendues": [],
+    "piege": "Trois passages sont envoyés alors qu'aucun ne répond."
+  }
+]

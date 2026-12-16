@@ -1,8 +1,8 @@
 // Logique commune au serveur et au script d'essais : validation, appel au modèle.
 import "dotenv/config"
 import OpenAI from "openai"
-import { PASSAGES } from "./passages.mjs"
 import { PROMPTS } from "./prompts.mjs"
+import { rechercher } from "./recherche.mjs"
 
 export const LONGUEUR_MAX = 1000
 export const DELAI_MS = 30000
@@ -31,27 +31,41 @@ export function validerQuestion(valeur) {
 }
 
 // Les passages sont placés entre balises pour les séparer clairement de la question.
-export function construireEntree(question, passages = PASSAGES) {
+export function construireEntree(question, passages) {
   const blocs = passages
     .map(p => `[${p.id}] ${p.titre} (version ${p.version})\n${p.texte}`)
     .join("\n\n")
   return `<passages>\n${blocs}\n</passages>\n\nQuestion : ${question}`
 }
 
-export async function repondre(question, nomPrompt = "B") {
+// Identifiants cités dans la réponse, et ceux qui ne font pas partie des passages envoyés.
+export function verifierCitations(reponse, passages) {
+  // Le modèle écrit parfois un tiret insécable (U+2011) : on ramène tous les tirets à « - ».
+  const texte = reponse.replace(/[\u2010-\u2015\u2212]/g, "-")
+  const citees = [...new Set(texte.match(/\b[A-Z]{2,}-\d+\b/g) ?? [])]
+  const envoyes = new Set(passages.map(p => p.id))
+  return { citees, inconnues: citees.filter(id => !envoyes.has(id)) }
+}
+
+// chercher est remplaçable pour tester sans charger le modèle d'embeddings.
+export async function repondre(question, nomPrompt = "B", chercher = rechercher) {
   const instructions = PROMPTS[nomPrompt]
   if (!instructions) throw new Error(`Prompt inconnu : ${nomPrompt}`)
 
-  const input = construireEntree(question)
+  // La durée comprend la recherche des passages et l'appel au modèle.
   const debut = Date.now()
+  const passages = await chercher(question)
+  const input = construireEntree(question, passages)
 
   if (SIMULATION) {
+    const reponse = `[RÉPONSE SIMULÉE, aucun appel API] Prompt ${nomPrompt}. Question reçue : « ${question} ».`
     return {
-      reponse: `[RÉPONSE SIMULÉE, aucun appel API] Prompt ${nomPrompt}. Question reçue : « ${question} ».`,
+      reponse,
       prompt: nomPrompt,
       modele: "simulation",
       simulee: true,
-      passages: PASSAGES.map(p => p.id),
+      passages,
+      citations: verifierCitations(reponse, passages),
       duree_ms: Date.now() - debut,
       tokens: "non disponible"
     }
@@ -68,7 +82,8 @@ export async function repondre(question, nomPrompt = "B") {
     prompt: nomPrompt,
     modele: resultat.model ?? process.env.OPENAI_MODEL,
     simulee: false,
-    passages: PASSAGES.map(p => p.id),
+    passages,
+    citations: verifierCitations(resultat.output_text, passages),
     duree_ms: Date.now() - debut,
     tokens: resultat.usage
       ? {

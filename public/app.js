@@ -91,6 +91,7 @@ function ajouterMessageAssistant() {
   return {
     avatar: message.querySelector(".avatar"),
     contenu: message.querySelector(".contenu"),
+    sources: message.querySelector(".sources"),
     heure: message.querySelector(".heure"),
     details: message.querySelector(".details"),
     copier: message.querySelector(".copier"),
@@ -102,6 +103,34 @@ function afficherErreur(bulle, texte, reessayable) {
   bulle.contenu.className = STYLES.erreur
   bulle.contenu.textContent = texte
   bulle.reessayer.hidden = !reessayable
+}
+
+function creer(balise, classes, texte) {
+  const element = document.createElement(balise)
+  element.className = classes
+  if (texte !== undefined) element.textContent = texte
+  return element
+}
+
+// Sous la réponse : les passages envoyés au modèle, leur score et ceux que la réponse cite.
+function afficherSources(zone, passages, citations) {
+  zone.replaceChildren(creer("p", "font-semibold", "Passages retrouvés"))
+  for (const passage of passages) {
+    const bloc = creer("details", "rounded-2xl border border-sarcelle/15 bg-white px-3 py-1.5")
+    const score = passage.score.toLocaleString("fr-FR", { minimumFractionDigits: 3, maximumFractionDigits: 3 })
+    const cite = citations.citees.includes(passage.id) ? " · cité" : ""
+    bloc.append(
+      creer("summary", "cursor-pointer", `${passage.id} · ${passage.titre} · score ${score}${cite}`),
+      creer("p", "mt-1", passage.texte)
+    )
+    zone.append(bloc)
+  }
+  if (citations.inconnues.length > 0) {
+    zone.append(creer("p", "font-semibold text-red-700",
+      `Attention : la réponse cite des identifiants absents des passages envoyés : ${citations.inconnues.join(", ")}.`))
+  }
+  zone.append(creer("p", "text-slate-500", "Un score élevé ou une citation ne garantit pas que la réponse est correcte."))
+  zone.hidden = false
 }
 
 // Bulle d'attente : le texte (mis à jour pendant l'attente) et un bouton pour renoncer.
@@ -161,6 +190,7 @@ async function demander(question, nomPrompt, bulle) {
   const texteAttente = afficherAttente(bulle)
   bulle.heure.textContent = heure()
   bulle.details.textContent = ""
+  bulle.sources.hidden = true
   bulle.copier.hidden = true
   bulle.reessayer.hidden = true
   annoncer(TEXTE_ATTENTE)
@@ -200,6 +230,7 @@ async function demander(question, nomPrompt, bulle) {
     afficherMarkdown(bulle.contenu, donnees.reponse)
     bulle.avatar.classList.remove(SAUTILLE)
     faireRebondir(bulle.avatar)
+    afficherSources(bulle.sources, donnees.passages, donnees.citations)
 
     const tokens = typeof donnees.tokens === "object" ? `${donnees.tokens.total} tokens` : "tokens non disponibles"
     bulle.details.textContent = `Prompt ${donnees.prompt} · ${donnees.modele} · ${donnees.duree_ms} ms · ${tokens}`

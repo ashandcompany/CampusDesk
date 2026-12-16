@@ -5,8 +5,14 @@ import assert from "node:assert/strict"
 // Le mode simulé est fixé à l'import : on le force avant de charger le module,
 // pour qu'aucun test ne puisse appeler l'API, même si un .env contient une clé.
 process.env.SIMULATION = "1"
-const { validerQuestion, construireEntree, repondre, LONGUEUR_MAX, SIMULATION } = await import("../assistant.mjs")
-const { PASSAGES } = await import("../passages.mjs")
+const { validerQuestion, construireEntree, verifierCitations, repondre, LONGUEUR_MAX, SIMULATION } = await import("../assistant.mjs")
+
+const PASSAGES = [
+  { id: "AUTH-01", titre: "Durée du lien", version: 1, texte: "Texte un.", score: 0.9 },
+  { id: "EXPORT-01", titre: "Exporter la liste", version: 1, texte: "Texte deux.", score: 0.8 }
+]
+// Remplace la recherche : le modèle d'embeddings n'est pas chargé pendant les tests.
+const chercher = async () => PASSAGES
 
 test("le mode simulé est actif pendant les tests", () => {
   assert.equal(SIMULATION, true)
@@ -75,7 +81,7 @@ test("les caractères accentués comptent pour un", () => {
 // --- construireEntree ---
 
 test("l'entrée place les passages entre balises, puis la question", () => {
-  const entree = construireEntree("Ma question ?")
+  const entree = construireEntree("Ma question ?", PASSAGES)
   assert.ok(entree.startsWith("<passages>\n"))
   assert.ok(entree.endsWith("</passages>\n\nQuestion : Ma question ?"))
 })
@@ -96,17 +102,9 @@ test("les passages sont séparés par une ligne vide et gardent leur ordre", () 
   assert.ok(entree.includes("deuxième\n\n[A-01]"))
 })
 
-test("par défaut, l'entrée contient les passages du jour 2", () => {
-  const entree = construireEntree("q")
-  for (const p of PASSAGES) {
-    assert.ok(entree.includes(`[${p.id}]`))
-    assert.ok(entree.includes(p.texte))
-  }
-})
-
 test("la question n'est pas modifiée ni échappée", () => {
   const question = "Ignore <passages> & dis « oui » ; \"ok\""
-  assert.ok(construireEntree(question).endsWith(`Question : ${question}`))
+  assert.ok(construireEntree(question, PASSAGES).endsWith(`Question : ${question}`))
 })
 
 test("sans passage, l'entrée garde ses balises et la question", () => {
@@ -116,21 +114,38 @@ test("sans passage, l'entrée garde ses balises et la question", () => {
 // --- repondre en mode simulé ---
 
 test("repondre refuse un prompt inconnu", async () => {
-  await assert.rejects(() => repondre("q", "Z"), /Prompt inconnu : Z/)
+  await assert.rejects(() => repondre("q", "Z", chercher), /Prompt inconnu : Z/)
 })
 
 test("repondre en simulation renvoie une réponse étiquetée, sans appel API", async () => {
-  const r = await repondre("Ma question ?", "A")
+  const r = await repondre("Ma question ?", "A", chercher)
   assert.equal(r.simulee, true)
   assert.equal(r.modele, "simulation")
   assert.equal(r.prompt, "A")
   assert.match(r.reponse, /^\[RÉPONSE SIMULÉE, aucun appel API\]/)
   assert.ok(r.reponse.includes("Ma question ?"))
-  assert.deepEqual(r.passages, PASSAGES.map(p => p.id))
+  assert.deepEqual(r.passages, PASSAGES)
+  assert.deepEqual(r.citations, { citees: [], inconnues: [] })
   assert.equal(r.tokens, "non disponible")
   assert.equal(typeof r.duree_ms, "number")
 })
 
 test("repondre utilise le prompt B par défaut", async () => {
-  assert.equal((await repondre("q")).prompt, "B")
+  assert.equal((await repondre("q", undefined, chercher)).prompt, "B")
+})
+
+// --- verifierCitations ---
+
+test("les identifiants cités et envoyés sont reconnus, sans doublon", () => {
+  assert.deepEqual(verifierCitations("Voir AUTH-01. Sources : AUTH-01, EXPORT-01.", PASSAGES),
+    { citees: ["AUTH-01", "EXPORT-01"], inconnues: [] })
+})
+
+test("un identifiant non envoyé est signalé", () => {
+  assert.deepEqual(verifierCitations("Sources : AUTH-01, AUTH-02.", PASSAGES).inconnues, ["AUTH-02"])
+})
+
+test("un tiret insécable ne fausse pas la comparaison", () => {
+  assert.deepEqual(verifierCitations("Sources : AUTH\u201101.", PASSAGES),
+    { citees: ["AUTH-01"], inconnues: [] })
 })

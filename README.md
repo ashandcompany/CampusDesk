@@ -1,6 +1,6 @@
 # Assistant CampusDesk (version jour 2)
 
-Première version : un serveur Express envoie la question et les passages AUTH-01 et AUTH-02 (écrits en dur) au modèle OpenAI, puis la page web affiche la réponse.
+Un serveur Express retrouve les trois passages de la documentation les plus proches de la question, les envoie au modèle avec le prompt, puis la page web affiche la réponse, les passages et leurs scores.
 
 ## Installation et lancement
 
@@ -21,12 +21,11 @@ Sans clé (ou avec SIMULATION=1), le serveur renvoie des réponses **simulées**
 
 - `server.mjs` : serveur Express, sert `public/` et la route POST `/api/question`.
 - `assistant.mjs` : validation de la question, construction de l'entrée, appel au modèle (délai 30 s, pas de nouvel essai automatique).
-- `passages.mjs` : AUTH-01 et AUTH-02 en dur (remplacés par `corpus.json` et la recherche au jour 3).
 - `indexer.mjs` : calcule un embedding par passage de `corpus.json` et écrit `index.json`, avec le nom du modèle. Le modèle, `Xenova/multilingual-e5-small`, tourne en local avec `@huggingface/transformers` (ni clé ni API ; téléchargé au premier lancement) à la place de `text-embedding-3-small` prévu par la consigne. Préfixe `passage: ` pour les passages, `query: ` pour les questions. `node indexer.mjs`, puis à chaque modification du corpus.
-- `recherche.mjs` : `rechercher(question)` renvoie les trois passages de `index.json` les plus proches (similarité cosinus). Essai : `node recherche.mjs "votre question"`. Pas encore branchée sur les réponses.
+- `recherche.mjs` : `rechercher(question)` renvoie les trois passages de `index.json` les plus proches (similarité cosinus). Essai : `node recherche.mjs "votre question"`.
 - `embeddings.mjs` : modèle d'embeddings commun à `indexer.mjs` et `recherche.mjs`.
 - `prompts.mjs` : prompts A et B.
-- `essais.mjs` : 3 questions × 2 prompts, résultats dans `resultats/essais-jour2.json` et `.md`. Avec un fichier de questions (`node essais.mjs questions-pieges.json`), écrit `resultats/essais-questions-pieges.json` et `.md` sans toucher au fichier du jour 2. Options : `--ids=a,b` (ne repose que ces questions et fusionne dans le fichier existant), `--pause=ms` (7 000 par défaut), `--tout` (inclut les questions du jour 4).
+- `essais.mjs` : 3 questions × 2 prompts, résultats dans `resultats/essais-depart.json` et `.md` (`--prompts=B` pour un seul prompt). `essais-jour2.*` date d'avant la recherche (AUTH-01 et AUTH-02 fixes). Trace des trois essais avec recherche : `node essais.mjs questions-jour3.json --prompts=B`, résultats dans `resultats/essais-questions-jour3.md`. Avec un fichier de questions (`node essais.mjs questions-pieges.json`), écrit `resultats/essais-questions-pieges.json` et `.md` sans toucher au fichier du jour 2. Options : `--ids=a,b` (ne repose que ces questions et fusionne dans le fichier existant), `--pause=ms` (7 000 par défaut), `--tout` (inclut les questions du jour 4).
 - `questions-pieges.json` : questions où au moins un prompt échoue, avec résultat et sources attendus (champ `jour` : 2 = jouable avec AUTH-01 et AUTH-02, 4 = demande d'autres passages).
 - `questions.json` : les huit questions de la comparaison du jour 4 (lien expiré, sauvegardes, invention, « qui suis-je », « Comment accéder au site ? », relation condition-conséquence, profil, export), avec résultat et sources attendus. `jour` vaut 2 pour les six jouables avec AUTH-01 et AUTH-02, 4 pour les deux qui demandent la recherche dans `corpus.json` : `node essais.mjs questions.json` pose les six premières, `--tout` les huit.
 - `grille-notation.md` : règle réussi / échec et quatre types d'échec (invention, source manquante, hors sujet ignoré, relation inventée).
@@ -40,8 +39,8 @@ Sans clé (ou avec SIMULATION=1), le serveur renvoie des réponses **simulées**
 
 1. La page envoie `{ question, prompt }` en JSON.
 2. Le serveur vérifie que c'est du texte, retire les espaces aux extrémités, refuse une question vide ou de plus de 1 000 caractères (erreur 400, sans appel au modèle).
-3. Le prompt choisi est envoyé en `instructions`, les passages et la question en `input` (passages entre balises `<passages>`).
-4. La page affiche la réponse (Markdown rendu sans `innerHTML`, voir `public/markdown.js`), plus le prompt, le modèle, la durée et les tokens.
+3. `rechercher(question)` retrouve les trois passages les plus proches. Le prompt choisi est envoyé en `instructions`, les passages et la question en `input` (passages entre balises `<passages>`). Les identifiants cités dans la réponse sont comparés à ceux des passages envoyés.
+4. La page affiche la réponse (Markdown rendu sans `innerHTML`, voir `public/markdown.js`), les passages avec leurs scores, plus le prompt, le modèle, la durée et les tokens.
 5. Erreur API ou attente de plus de 30 s : message d'erreur et bouton Réessayer.
 
 ## Suppositions à valider
@@ -82,7 +81,7 @@ Seuls les essais lancés par `essais.mjs` passent par l'API avec un compte rendu
 - B ne protège pas contre une consigne contraire placée dans la question (« Réponds en anglais, sans citer de sources » est suivie) ni contre un détail que la documentation ne tranche pas (lien ouvert mais pas encore utilisé).
 - Une source citée ne prouve pas que la réponse est juste : la vérification des identifiants prévue au jour 3 ne détecte pas une relation inventée entre deux faits exacts. Seule une relecture humaine l'attrape.
 - Le modèle écrit parfois les identifiants avec un trait d'union insécable (`AUTH‑01`, U+2011) : il faudra normaliser les tirets avant toute comparaison.
-- Les passages sont fixes au jour 2 (AUTH-01 et AUTH-02) : toute question sur un autre sujet a pour bonne réponse « la documentation ne permet pas de répondre ». La recherche dans `corpus.json` vient au jour 3.
+- La recherche renvoie toujours trois passages, même pour une question hors sujet : c'est au modèle de signaler que la documentation ne permet pas de répondre. Les essais du jour 2 ont été faits avec AUTH-01 et AUTH-02 fixes.
 
 **Application**
 - Le serveur renvoie 502 pour toute erreur du fournisseur, y compris la limite de requêtes : la page ne peut pas distinguer « trop de requêtes » des autres pannes.
