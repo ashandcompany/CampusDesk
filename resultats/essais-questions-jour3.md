@@ -2,6 +2,8 @@
 
 Date : 2026-12-16T09:57:00.867Z
 
+Cette trace a été produite avant l'ajout du seuil de similarité de 0,80. Elle correspond à l'ancienne recherche qui envoyait systématiquement les trois meilleurs passages, même sous le seuil. Ne pas l'utiliser comme validation de la recherche actuelle.
+
 Chaque appel reçoit les trois passages retrouvés par la recherche. La durée comprend la recherche.
 
 Verdicts ajoutés à la main selon `grille-notation.md` (proposés par Claude, à relire). Un seul appel par question : relancer `essais.mjs` sur ces questions réécrit ce fichier et les efface.
