@@ -5,6 +5,7 @@ import { pathToFileURL } from "node:url"
 import { MODELE, calculerVecteur } from "./embeddings.mjs"
 
 export const NOMBRE_PASSAGES = 3
+export const SEUIL_MINIMUM = 0.8
 
 // Similarité cosinus : somme(a[i] * b[i]) / (racine(somme(a[i]²)) * racine(somme(b[i]²)))
 export function score(a, b) {
@@ -41,20 +42,98 @@ export function classerPassages(vecteurQuestion, passages, nombre = NOMBRE_PASSA
   if (!Number.isInteger(nombre) || nombre < 0) {
     throw new Error("Le nombre de passages doit être un entier positif.")
   }
-  return passages
+  const classes = passages
     .map(({ vecteur, ...passage }) => ({
       ...passage,
       score: score(vecteurQuestion, vecteur)
     }))
     .sort((a, b) => b.score - a.score)
+    .filter((passage) => passage.score >= SEUIL_MINIMUM)
     .slice(0, nombre)
+
+  return classes
+}
+
+export function validerIndex(index, corpus, modele = MODELE) {
+  if (!index || typeof index !== "object" || Array.isArray(index)) {
+    throw new Error("index.json est invalide : relancez node indexer.mjs.")
+  }
+  if (index.modele !== modele) {
+    throw new Error(`index.json utilise le modèle ${index.modele ?? "inconnu"} au lieu de ${modele} : relancez node indexer.mjs.`)
+  }
+  if (!Array.isArray(corpus) || !Array.isArray(index.passages) || index.passages.length === 0) {
+    throw new Error("index.json est invalide ou vide : relancez node indexer.mjs.")
+  }
+  if (index.passages.length !== corpus.length) {
+    throw new Error("index.json est obsolète par rapport à donnees/corpus.json : relancez node indexer.mjs.")
+  }
+
+  let dimension
+  for (let i = 0; i < index.passages.length; i++) {
+    const passage = index.passages[i]
+    const source = corpus[i]
+    if (!passage || typeof passage !== "object" || Array.isArray(passage)
+      || !source || typeof source !== "object" || Array.isArray(source)
+      || ["id", "titre", "version", "texte"].some((champ) => passage[champ] !== source[champ])) {
+      throw new Error("index.json est obsolète par rapport à donnees/corpus.json : relancez node indexer.mjs.")
+    }
+    if (!Array.isArray(passage.vecteur) || passage.vecteur.length === 0) {
+      throw new Error(`Vecteur absent ou vide pour ${passage.id ?? "un passage"} dans index.json.`)
+    }
+    if (dimension === undefined) dimension = passage.vecteur.length
+    if (passage.vecteur.length !== dimension) {
+      throw new Error(`Dimensions de vecteurs incohérentes dans index.json : ${passage.id} a ${passage.vecteur.length}, attendu ${dimension}.`)
+    }
+    if (passage.vecteur.some((n) => !Number.isFinite(n))) {
+      throw new Error(`Vecteur invalide pour ${passage.id} dans index.json : valeurs non numériques.`)
+    }
+    if (passage.vecteur.every((n) => n === 0)) {
+      throw new Error(`Vecteur de norme nulle pour ${passage.id} dans index.json.`)
+    }
+  }
+  return index
+}
+
+export async function chargerIndex(
+  fichierIndex = new URL("../donnees/index.json", import.meta.url),
+  fichierCorpus = new URL("../donnees/corpus.json", import.meta.url)
+) {
+  let texteIndex
+  try {
+    texteIndex = await readFile(fichierIndex, "utf8")
+  } catch (err) {
+    if (err?.code === "ENOENT") {
+      throw new Error("donnees/index.json est absent : lancez node indexer.mjs pour le créer.")
+    }
+    throw err
+  }
+
+  let texteCorpus
+  try {
+    texteCorpus = await readFile(fichierCorpus, "utf8")
+  } catch (err) {
+    if (err?.code === "ENOENT") {
+      throw new Error("donnees/corpus.json est absent : impossible de vérifier la fraîcheur de l’index.")
+    }
+    throw err
+  }
+
+  let index
+  let corpus
+  try {
+    index = JSON.parse(texteIndex)
+    corpus = JSON.parse(texteCorpus)
+  } catch (err) {
+    if (err instanceof SyntaxError) {
+      throw new Error(`index.json ou corpus.json contient du JSON invalide : ${err.message}`)
+    }
+    throw err
+  }
+  return validerIndex(index, corpus)
 }
 
 export async function rechercher(question) {
-  const index = JSON.parse(await readFile(new URL("../donnees/index.json", import.meta.url), "utf8"))
-  if (index.modele !== MODELE) {
-    throw new Error(`index.json vient du modèle ${index.modele} : relancez node indexer.mjs.`)
-  }
+  const index = await chargerIndex()
   // « query: » : préfixe attendu par les modèles E5 pour les questions.
   const vecteurQuestion = await calculerVecteur(`query: ${question}`)
   return classerPassages(vecteurQuestion, index.passages)
@@ -66,7 +145,12 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     console.error('Usage : node src/recherche.mjs "votre question"')
     process.exit(1)
   }
-  for (const p of await rechercher(question)) {
+  const passages = await rechercher(question)
+  if (passages.length === 0) {
+    const seuil = SEUIL_MINIMUM.toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+    console.log(`Aucun passage n’a atteint le seuil de fiabilité (${seuil}).`)
+  }
+  for (const p of passages) {
     console.log(`${p.score.toFixed(3)}  ${p.id}  ${p.titre}`)
   }
 }

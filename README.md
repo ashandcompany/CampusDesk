@@ -1,6 +1,6 @@
 # Assistant CampusDesk (version jour 3)
 
-Un serveur Express retrouve les trois passages de la documentation les plus proches de la question, les envoie au modèle avec le prompt, puis la page web affiche la réponse, les passages et leurs scores.
+Un serveur Express retrouve jusqu'à trois passages de la documentation proches de la question, les envoie au modèle avec le prompt, puis la page web affiche la réponse, les passages et leurs scores.
 
 ## Comment ça marche
 
@@ -8,8 +8,8 @@ La documentation est découpée en huit petits textes, les **passages** (`donnee
 
 1. **À l'avance**, chaque passage est transformé en une liste de nombres qui représente son sens (un **embedding**), rangée dans `donnees/index.json`.
 2. **À chaque question**, la question est transformée de la même façon, puis comparée aux huit passages. Chacun reçoit un score : plus il est haut, plus le sujet est proche.
-3. Les **trois meilleurs** passages sont envoyés au modèle avec la question et le prompt.
-4. La page affiche la réponse, ces trois passages et leurs scores.
+3. Les passages dont le score atteint le seuil provisoire de **0,80** sont classés ; jusqu'aux trois meilleurs sont envoyés au modèle. En dessous du seuil, aucun passage n'est considéré comme suffisamment fiable.
+4. La page affiche la réponse, les passages retenus et leurs scores, ou signale qu’aucun n’a atteint le seuil.
 
 La recherche se fait sur l'ordinateur ; seule la rédaction de la réponse passe par l'API (la question et les trois passages lui sont envoyés).
 
@@ -19,7 +19,7 @@ La recherche se fait sur l'ordinateur ; seule la rédaction de la réponse passe
     cp .env.example .env        # puis renseignez OPENAI_API_KEY et OPENAI_MODEL
     node controle-api.mjs       # doit afficher « Bonjour »
     node indexer.mjs            # recrée donnees/index.json ; à relancer après chaque modification du corpus
-    node src/recherche.mjs "Comment exporter mes tickets ?"   # affiche les trois passages retrouvés
+    node src/recherche.mjs "Comment exporter mes tickets ?"   # affiche les passages au-dessus du seuil
     npm start                   # génère le CSS puis lance http://localhost:3000
     npm run watch:css           # (développement) régénère le CSS à chaque modification
     npm run essais              # compare les prompts A et B sur 3 questions
@@ -46,7 +46,7 @@ Sans clé (ou avec SIMULATION=1), le serveur renvoie des réponses **simulées**
 ### `src/` : le code de l’application
 
 - `assistant.mjs` : validation de la question, construction de l'entrée, appel au modèle (délai 30 s, pas de nouvel essai automatique).
-- `recherche.mjs` : `rechercher(question)` classe les passages par similarité cosinus et renvoie les trois premiers.
+- `recherche.mjs` : `rechercher(question)` vérifie que l'index correspond au modèle et au corpus actuels, contrôle les dimensions des vecteurs, puis renvoie jusqu'aux trois passages les mieux classés avec un score d'au moins 0,80.
 - `embeddings.mjs` : modèle d'embeddings commun à l'indexation et à la recherche, avec `@huggingface/transformers`. Préfixe `passage: ` pour les passages, `query: ` pour les questions.
 - `prompts.mjs` : prompts A et B.
 - `src/style.css` : source des styles (Tailwind CSS 4). Les couleurs du thème (`--color-*`) sont relevées sur le logo, `public/logo.png` (et `public/favicon.png`). Police des titres et du bouton Envoyer : `public/fonts/adelia.otf` (Adelia, Fahri Studio, « All Rights Reserved », aucune licence fournie : à vérifier avant toute publication), dont la virgule, le trait d'union et le point d'interrogation viennent de `public/fonts/luckiest-guy.ttf` (Luckiest Guy, licence Apache 2.0 jointe). Police du reste du texte : `public/fonts/nunito.ttf` et `nunito-italic.ttf` (Nunito, licence SIL OFL 1.1 jointe dans `public/fonts/nunito-OFL.txt`). `public/style.css` est généré par `npm run build:css` et n'est pas versionné.
@@ -77,7 +77,7 @@ Sans clé (ou avec SIMULATION=1), le serveur renvoie des réponses **simulées**
 
 1. La page envoie `{ question, prompt }` en JSON.
 2. Le serveur vérifie que c'est du texte, retire les espaces aux extrémités, refuse une question vide ou de plus de 1 000 caractères (erreur 400, sans appel au modèle).
-3. `rechercher(question)` retrouve les trois passages les plus proches. Le prompt choisi est envoyé en `instructions`, les passages et la question en `input` (passages entre balises `<passages>`). Les identifiants cités dans la réponse sont comparés à ceux des passages envoyés.
+3. `rechercher(question)` vérifie le modèle d’embeddings, la fraîcheur du corpus et les dimensions des vecteurs, puis ne conserve que les passages ayant un score d’au moins 0,80 (maximum trois). Si aucun passage ne franchit le seuil, aucun n’est envoyé au modèle. Le prompt choisi est envoyé en `instructions`, les passages et la question en `input` (passages entre balises `<passages>`). Les identifiants cités dans la réponse sont comparés à ceux des passages envoyés.
 4. La page affiche la réponse (Markdown rendu sans `innerHTML`, voir `public/markdown.js`), les passages avec leurs scores, plus le prompt, le modèle, la durée et les tokens.
 5. Erreur API ou attente de plus de 30 s : message d'erreur et bouton Réessayer.
 
@@ -131,7 +131,7 @@ Seuls les essais lancés par `essais.mjs` passent par l'API avec un compte rendu
 - B ne protège pas contre une consigne contraire placée dans la question (« Réponds en anglais, sans citer de sources » est suivie) ni contre un détail que la documentation ne tranche pas (lien ouvert mais pas encore utilisé).
 - Une source citée ne prouve pas que la réponse est juste : la vérification des identifiants signale un passage cité sans avoir été envoyé, pas une relation inventée entre deux faits exacts. Seule une relecture humaine l'attrape.
 - Le modèle écrit parfois les identifiants avec un trait d'union insécable (`AUTH‑01`, U+2011) : les tirets sont normalisés avant la comparaison.
-- La recherche renvoie toujours trois passages, même pour une question hors sujet : c'est au modèle de signaler que la documentation ne permet pas de répondre.
+- Le seuil de similarité de 0,80 est provisoire : un score élevé ou faible n'établit pas à lui seul la pertinence. Le seuil devra être ajusté à partir d'essais avec des questions pertinentes et hors sujet.
 - Les scores sont resserrés (0,77 pour une recette de cuisine, 0,90 pour une question sur l'export) : un score élevé ne veut pas dire que le passage contient la réponse.
 
 **Application**
