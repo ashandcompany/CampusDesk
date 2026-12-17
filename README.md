@@ -1,4 +1,4 @@
-# Assistant CampusDesk (version jour 3)
+# Assistant CampusDesk (version jour 4)
 
 CampusDesk répond aux questions sur une documentation fictive. La recherche locale sélectionne jusqu'à trois passages ayant un score cosinus d'au moins 0,80 ; le modèle rédige ensuite une réponse à partir de ces passages, et l'interface affiche les sources utilisées.
 
@@ -16,7 +16,7 @@ La recherche se fait sur l'ordinateur ; seule la rédaction de la réponse passe
 ## Installation et lancement
 
     npm install
-    cp .env.example .env        # puis renseignez OPENAI_API_KEY et OPENAI_MODEL
+    Copy-Item .env.example .env # PowerShell ; puis renseignez OPENAI_API_KEY et OPENAI_MODEL
     node controle-api.mjs       # doit afficher « Bonjour »
     node indexer.mjs            # recrée donnees/index.json ; à relancer après chaque modification du corpus
     node src/recherche.mjs "Comment exporter mes tickets ?"   # affiche les passages au-dessus du seuil
@@ -42,6 +42,7 @@ Sans clé (ou avec SIMULATION=1), le serveur renvoie des réponses **simulées**
 - `indexer.mjs` : calcule un embedding par passage (titre et texte) et écrit `index.json`.
 - `essais.mjs` : pose des questions et enregistre réponses, passages, scores et durées dans `resultats/`. Sans argument : les 3 questions de départ avec les prompts A et B (`essais-depart.*`). Avec un fichier : `node essais.mjs questions/questions-pieges.json` écrit `essais-questions-pieges.*`. Options : `--prompts=B` (un seul prompt), `--ids=a,b` (ne repose que ces questions et fusionne dans le fichier existant), `--pause=ms` (7 000 par défaut), `--tout` (inclut les questions du jour 4). **Relancer un fichier de questions réécrit ses résultats**, y compris les verdicts ajoutés à la main.
 - `controle-api.mjs` : script de contrôle fourni par les consignes (clé et modèle).
+- `.env.example` : modèle de configuration sans clé ni secret ; copiez-le en `.env` avant de renseigner vos paramètres.
 
 ### `src/` : le code de l’application
 
@@ -67,7 +68,9 @@ Sans clé (ou avec SIMULATION=1), le serveur renvoie des réponses **simulées**
 ### `resultats/` : les comptes rendus et la notation
 
 - `grille-notation.md` : règle réussi / échec et quatre types d'échec (invention, source manquante, hors sujet ignoré, relation inventée).
+- `essais-questions.md` et `.json` : comparaison A/B sur les huit questions ; `essais-questions-finales.md` et `.json` : vérifications finales 09 à 12.
 - `essais-robustesse.md` et `.json` : résultats des tests temporaires sur l’instruction piégée et le nombre de tickets, plus la panne API et le dépassement du délai.
+- `essais-questions-robustesse.md` et `.json` : réponses brutes des essais sur le document piégé et la valeur temporaire de 50 tickets.
 - Contenu : essais du jour 2 (`essais-jour2.*`) et du jour 3 (`essais-questions-jour3.*`, avec verdicts), résultats bruts des questions pièges (`essais-questions-pieges.*`, générés), relevés manuels faits dans l'interface (`releves-manuels.json`, jamais réécrit par un script) et l'analyse écrite à la main des séries du jour 2 (`analyse-pieges.md`).
 
 ### `public/` et `tests/`
@@ -124,6 +127,12 @@ Essais complémentaires, relevés à la main dans l'interface (`resultats/analys
 Seuls les essais lancés par `essais.mjs` passent par l'API avec un compte rendu complet ; les essais complémentaires viennent de l'interface (voir les limites ci-dessous).
 
 ## Limites connues
+
+### Trois limites constatées
+
+1. **La recherche peut manquer un passage nécessaire.** Sur la question support + export, `SUPPORT-01` n’a pas été retrouvé : la réponse a omis les informations de signalement.
+2. **Le score de similarité n’est pas une mesure de justesse.** Le seuil provisoire de 0,80 peut laisser passer des passages sans rapport ou écarter un passage utile.
+3. **Une citation ne garantit pas une réponse correcte ni stable.** Le modèle peut ajouter des détails ou changer une réponse d’un appel à l’autre ; les essais observés ne sont qu’un appel par question.
 
 **Mesures**
 - Un seul appel par question : ces trois observations ne mesurent ni la fiabilité du modèle ni celle du RAG. Une répétition peut produire une réponse différente.
