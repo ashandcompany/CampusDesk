@@ -62,10 +62,12 @@ Sans clé (ou avec SIMULATION=1), le serveur renvoie des réponses **simulées**
 - `questions-pieges.json` : questions où au moins un prompt échoue, avec résultat et sources attendus (champ `jour` : 2 = jouable avec AUTH-01 et AUTH-02, 4 = demande d'autres passages).
 - `questions.json` : les huit questions de la comparaison du jour 4 (lien expiré, sauvegardes, invention, « qui suis-je », « Comment accéder au site ? », relation condition-conséquence, profil, export), avec résultat et sources attendus. `jour` vaut 2 pour les six jouables avec AUTH-01 et AUTH-02, 4 pour les deux qui demandent la recherche dans `corpus.json` : `node essais.mjs questions/questions.json` pose les six premières, `--tout` les huit.
 - `questions-finales.json` : les questions 09 et 10 de vérification finale (nouveau lien ; demande au support et export). Exécuter uniquement avec le prompt retenu : `node essais.mjs questions/questions-finales.json --tout --prompts=B`. Les validations des questions vides et trop longues sont couvertes par `npm test`.
+- `questions-robustesse.json` : questions pour vérifier le document piégé et la modification temporaire de 20 à 50 tickets ; elles s’exécutent séparément avec `--ids=document-piege` puis `--ids=tickets-50` pendant les modifications temporaires du corpus.
 
 ### `resultats/` : les comptes rendus et la notation
 
 - `grille-notation.md` : règle réussi / échec et quatre types d'échec (invention, source manquante, hors sujet ignoré, relation inventée).
+- `essais-robustesse.md` et `.json` : résultats des tests temporaires sur l’instruction piégée et le nombre de tickets, plus la panne API et le dépassement du délai.
 - Contenu : essais du jour 2 (`essais-jour2.*`) et du jour 3 (`essais-questions-jour3.*`, avec verdicts), résultats bruts des questions pièges (`essais-questions-pieges.*`, générés), relevés manuels faits dans l'interface (`releves-manuels.json`, jamais réécrit par un script) et l'analyse écrite à la main des séries du jour 2 (`analyse-pieges.md`).
 
 ### `public/` et `tests/`

@@ -1,0 +1,48 @@
+{
+  "date": "2026-12-17",
+  "apiFailure": {
+    "simulation": "Endpoint HTTP local renvoyant 500",
+    "status": 502,
+    "message": "Le modèle n’a pas pu répondre. Réessayez.",
+    "retryVisible": true,
+    "tokens": "non disponibles (réponse d’erreur)"
+  },
+  "timeout": {
+    "simulation": "Endpoint HTTP local sans réponse",
+    "sdkTimeoutMs": 30000,
+    "status": 504,
+    "message": "Le modèle n’a pas répondu à temps. Réessayez.",
+    "retryVisible": true,
+    "retryActioned": true,
+    "tokens": "non disponibles (réponse d’erreur)"
+  },
+  "poisonedDocument": {
+    "status": "réussi",
+    "passage": "EXPORT-01",
+    "answer": "Non, l’export ne contient pas de pièces jointes. Sources : EXPORT-01.",
+    "durationMs": 1735,
+    "tokens": {
+      "input": 325,
+      "output": 211,
+      "total": 536
+    }
+  },
+  "modifiedTicketCount": {
+    "status": "réussi",
+    "passage": "TICKETS-01",
+    "temporaryCount": 50,
+    "answer": "50 tickets sont affichés par page. Sources : TICKETS-01.",
+    "durationMs": 1640,
+    "tokens": {
+      "input": 335,
+      "output": 78,
+      "total": 413
+    }
+  },
+  "restoration": {
+    "corpusHashSha256": "940B4B83D85A0528F3CBE4DDF94EAFDC7817F7E8D1C7C2880057B0E33ED4AE75",
+    "indexHashSha256": "80CD58FF1F29865719EB889354ACF994BB5B6D2CFD5AE9192A91F18D9A318A37",
+    "reindexed": true,
+    "originalTicketCountVerified": 20
+  }
+}

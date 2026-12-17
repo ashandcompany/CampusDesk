@@ -1,8 +1,9 @@
 import express from "express"
+import { APIConnectionTimeoutError } from "openai"
 import { validerQuestion, repondre, SIMULATION } from "./src/assistant.mjs"
 import { pathToFileURL } from "node:url"
 
-export function creerApp() {
+export function creerApp(repondreQuestion = repondre) {
   const app = express()
 
   app.use(express.json({ limit: "10kb" }))
@@ -18,13 +19,13 @@ export function creerApp() {
     const nomPrompt = req.body?.prompt === "A" ? "A" : "B"
 
     try {
-      const resultat = await repondre(validation.question, nomPrompt)
+      const resultat = await repondreQuestion(validation.question, nomPrompt)
       res.json(resultat)
     } catch (err) {
       // On journalise le détail côté serveur, mais on n'envoie qu'un message simple au navigateur.
       console.error(`Erreur API (${err?.status ?? err?.name ?? "inconnue"}) : ${diagnostiquer(err)}`)
       console.error("  Détail :", err?.message)
-      const delai = err?.name === "APIConnectionTimeoutError"
+      const delai = err instanceof APIConnectionTimeoutError
       res.status(delai ? 504 : 502).json({
         erreur: delai
           ? "Le modèle n’a pas répondu à temps. Réessayez."
@@ -48,7 +49,7 @@ export function creerApp() {
 
 // Piste de correction selon l'erreur renvoyée par le SDK OpenAI (journaux du serveur uniquement).
 export function diagnostiquer(err) {
-  if (err?.name === "APIConnectionTimeoutError") return "délai de 30 s dépassé"
+  if (err instanceof APIConnectionTimeoutError) return "délai de 30 s dépassé"
   if (err?.name === "APIConnectionError") return "API injoignable : vérifiez la connexion et OPENAI_BASE_URL"
   switch (err?.status) {
     case 400: return "requête refusée par l'API : vérifiez les paramètres envoyés"
