@@ -1,0 +1,20 @@
+[
+  {
+    "id": "nouveau-lien",
+    "question": "J’ai demandé un nouveau lien de réinitialisation. L’ancien fonctionne-t-il encore ?",
+    "jour": 4,
+    "attendu": "Non. La création d’un nouveau lien invalide le lien précédent.",
+    "sources_attendues": ["AUTH-01"],
+    "piege": "Omettre que la création du nouveau lien invalide l’ancien.",
+    "echec_vise": "source manquante"
+  },
+  {
+    "id": "support-export",
+    "question": "Que dois-je fournir au support et comment exporter les tickets ?",
+    "jour": 4,
+    "attendu": "Pour signaler un problème : l’action réalisée, le résultat attendu, le résultat observé, les étapes pour reproduire et le message d’erreur s’il est disponible. L’export produit un CSV de la liste filtrée, sans pièces jointes.",
+    "sources_attendues": ["SUPPORT-01", "EXPORT-01"],
+    "piege": "Omettre des éléments de signalement ou décrire incorrectement le contenu de l’export.",
+    "echec_vise": "source manquante"
+  }
+]

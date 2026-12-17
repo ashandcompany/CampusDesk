@@ -36,7 +36,7 @@ test("POST /api/question accepte une question et renvoie une réponse simulée",
 
 test("POST /api/question refuse les questions invalides sans lancer le modèle", async () => {
   await avecServeur(async (base) => {
-    for (const question of ["", "   ", "x".repeat(1001)]) {
+    for (const question of ["", "   ", "  " + "x".repeat(1001) + "  "]) {
       const reponse = await fetch(`${base}/api/question`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },

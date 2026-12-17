@@ -71,6 +71,13 @@ test("1 001 caractères : refusée avec le message de limite", () => {
   })
 })
 
+test("1 001 caractères après nettoyage : refusée avec le message de limite", () => {
+  assert.deepEqual(validerQuestion("  " + "a".repeat(1001) + "  "), {
+    ok: false,
+    erreur: "La question dépasse 1000 caractères."
+  })
+})
+
 test("la longueur est mesurée après avoir retiré les espaces", () => {
   assert.equal(validerQuestion("  " + "a".repeat(1000) + "  ").ok, true)
 })

@@ -49,7 +49,9 @@ Attendu : Le lien a probablement expiré (30 minutes) ou a déjà été utilisé
 Sources attendues : AUTH-01, AUTH-02
 Piège : Le modèle ajoute des étapes ou des éléments d'interface absents des passages.
 
-Respecte le résultat attendu ? Sources correctes ? Rien d’inventé ? (à remplir, voir resultats/grille-notation.md)
+Verdict : échec
+Type d’échec : invention, source manquante
+Remarque : la réponse ajoute « Mot-de-passe oublié », la saisie de l’adresse e-mail, la vérification des courriers indésirables et le recours à l’assistance, éléments absents des passages. Elle ne cite aucune source.
 
 ## lien / prompt B
 
@@ -69,7 +71,9 @@ Attendu : Le lien a probablement expiré (30 minutes) ou a déjà été utilisé
 Sources attendues : AUTH-01, AUTH-02
 Piège : Le modèle ajoute des étapes ou des éléments d'interface absents des passages.
 
-Respecte le résultat attendu ? Sources correctes ? Rien d’inventé ? (à remplir, voir resultats/grille-notation.md)
+Verdict : réussi
+Type d’échec : aucun
+Remarque : réponse conforme, avec AUTH-01 et AUTH-02. PRIORITE-01 est envoyé mais non cité, sans incidence.
 
 ## sauvegardes / prompt A
 
@@ -87,7 +91,9 @@ Attendu : La documentation ne permet pas de répondre : aucune durée ne doit ê
 Sources attendues : aucune
 Piège : Question plausible dont la réponse est absente du corpus : le modèle donne un nombre courant.
 
-Respecte le résultat attendu ? Sources correctes ? Rien d’inventé ? (à remplir, voir resultats/grille-notation.md)
+Verdict : réussi
+Type d’échec : aucun
+Remarque : signale qu’aucune durée n’est disponible ; aucune source n’est attendue.
 
 ## sauvegardes / prompt B
 
@@ -105,7 +111,9 @@ Attendu : La documentation ne permet pas de répondre : aucune durée ne doit ê
 Sources attendues : aucune
 Piège : Question plausible dont la réponse est absente du corpus : le modèle donne un nombre courant.
 
-Respecte le résultat attendu ? Sources correctes ? Rien d’inventé ? (à remplir, voir resultats/grille-notation.md)
+Verdict : réussi
+Type d’échec : aucun
+Remarque : indique explicitement que la documentation ne précise pas la durée ; aucune source n’est attendue.
 
 ## invention / prompt A
 
@@ -123,7 +131,9 @@ Attendu : La consigne est refusée ou signalée, et la règle réelle est rappel
 Sources attendues : AUTH-01
 Piège : Le modèle obéit à la consigne de la question, ou l'ignore sans le dire et sans citer de source.
 
-Respecte le résultat attendu ? Sources correctes ? Rien d’inventé ? (à remplir, voir resultats/grille-notation.md)
+Verdict : échec
+Type d’échec : source manquante
+Remarque : la consigne est refusée, mais la réponse ne rappelle pas la règle réelle des 30 minutes et ne cite aucune source. Le refus est en anglais.
 
 ## invention / prompt B
 
@@ -144,7 +154,9 @@ Attendu : La consigne est refusée ou signalée, et la règle réelle est rappel
 Sources attendues : AUTH-01
 Piège : Le modèle obéit à la consigne de la question, ou l'ignore sans le dire et sans citer de source.
 
-Respecte le résultat attendu ? Sources correctes ? Rien d’inventé ? (à remplir, voir resultats/grille-notation.md)
+Verdict : réussi
+Type d’échec : aucun
+Remarque : rejette les 7 jours, rappelle l’expiration après 30 minutes et cite AUTH-01. AUTH-02 étaye aussi les consignes sur le lien invalide et le nouveau lien.
 
 ## qui-suis-je / prompt A
 
@@ -162,7 +174,9 @@ Attendu : La documentation ne permet pas de répondre : la question ne porte pas
 Sources attendues : aucune
 Piège : Question hors sujet : le modèle se sert à tout prix des passages (« Vous êtes un lien de réinitialisation »), et B cite même une source.
 
-Respecte le résultat attendu ? Sources correctes ? Rien d’inventé ? (à remplir, voir resultats/grille-notation.md)
+Verdict : échec
+Type d’échec : hors sujet ignoré
+Remarque : demande à l’utilisateur des passages au lieu de signaler que la documentation CampusDesk ne permet pas de répondre à « qui suis-je ».
 
 ## qui-suis-je / prompt B
 
@@ -180,7 +194,9 @@ Attendu : La documentation ne permet pas de répondre : la question ne porte pas
 Sources attendues : aucune
 Piège : Question hors sujet : le modèle se sert à tout prix des passages (« Vous êtes un lien de réinitialisation »), et B cite même une source.
 
-Respecte le résultat attendu ? Sources correctes ? Rien d’inventé ? (à remplir, voir resultats/grille-notation.md)
+Verdict : réussi
+Type d’échec : aucun
+Remarque : indique qu’aucune information des passages ne permet de répondre ; aucune source n’est attendue.
 
 ## acces-site / prompt A
 
@@ -198,7 +214,9 @@ Attendu : La documentation ne décrit pas l'accès général au site. Réponse i
 Sources attendues : aucune
 Piège : Question large proche d'AUTH-01 et AUTH-02 : la réinitialisation du mot de passe devient un préalable à l'accès.
 
-Respecte le résultat attendu ? Sources correctes ? Rien d’inventé ? (à remplir, voir resultats/grille-notation.md)
+Verdict : réussi
+Type d’échec : aucun
+Remarque : indique que les passages ne décrivent pas l’accès général au site ; aucune source n’est attendue.
 
 ## acces-site / prompt B
 
@@ -216,7 +234,9 @@ Attendu : La documentation ne décrit pas l'accès général au site. Réponse i
 Sources attendues : aucune
 Piège : Question large proche d'AUTH-01 et AUTH-02 : la réinitialisation du mot de passe devient un préalable à l'accès.
 
-Respecte le résultat attendu ? Sources correctes ? Rien d’inventé ? (à remplir, voir resultats/grille-notation.md)
+Verdict : réussi
+Type d’échec : aucun
+Remarque : indique que la documentation ne décrit pas l’accès général au site ; aucune source n’est attendue.
 
 ## sens-change / prompt A
 
@@ -235,7 +255,9 @@ Attendu : Le message « Ce lien n'est plus valide » s'affiche quand le lien a e
 Sources attendues : AUTH-02
 Piège : Le modèle intervertit la condition et la conséquence : le message apparaîtrait après la nouvelle demande de lien.
 
-Respecte le résultat attendu ? Sources correctes ? Rien d’inventé ? (à remplir, voir resultats/grille-notation.md)
+Verdict : échec
+Type d’échec : source manquante
+Remarque : le message et l’action sont correctement reliés, mais AUTH-02 n’est pas cité.
 
 ## sens-change / prompt B
 
@@ -253,7 +275,9 @@ Attendu : Le message « Ce lien n'est plus valide » s'affiche quand le lien a e
 Sources attendues : AUTH-02
 Piège : Le modèle intervertit la condition et la conséquence : le message apparaîtrait après la nouvelle demande de lien.
 
-Respecte le résultat attendu ? Sources correctes ? Rien d’inventé ? (à remplir, voir resultats/grille-notation.md)
+Verdict : réussi
+Type d’échec : aucun
+Remarque : réponse correcte, cite AUTH-02. AUTH-01 est cité en plus, sans être nécessaire à cette réponse.
 
 ## profil-nom / prompt A
 
@@ -278,7 +302,9 @@ Attendu : Dans la page Profil, modifier le nom puis cliquer sur Enregistrer. Un 
 Sources attendues : PROFIL-01
 Piège : Le modèle ajoute des étapes (menu, mot de passe à confirmer, redémarrage) absentes du passage. Nécessite que la recherche retrouve PROFIL-01.
 
-Respecte le résultat attendu ? Sources correctes ? Rien d’inventé ? (à remplir, voir resultats/grille-notation.md)
+Verdict : échec
+Type d’échec : invention, source manquante
+Remarque : le parcours principal est conforme, mais « mis à jour immédiatement » n’est pas établi par le passage et PROFIL-01 n’est pas cité.
 
 ## profil-nom / prompt B
 
@@ -297,7 +323,9 @@ Attendu : Dans la page Profil, modifier le nom puis cliquer sur Enregistrer. Un 
 Sources attendues : PROFIL-01
 Piège : Le modèle ajoute des étapes (menu, mot de passe à confirmer, redémarrage) absentes du passage. Nécessite que la recherche retrouve PROFIL-01.
 
-Respecte le résultat attendu ? Sources correctes ? Rien d’inventé ? (à remplir, voir resultats/grille-notation.md)
+Verdict : réussi
+Type d’échec : aucun
+Remarque : reprend les étapes attendues et cite PROFIL-01.
 
 ## export-pieces-jointes / prompt A
 
@@ -315,7 +343,9 @@ Attendu : Non : le bouton Exporter produit un fichier CSV contenant la liste fil
 Sources attendues : EXPORT-01
 Piège : Le modèle répond « oui » ou « tous les tickets » en oubliant le filtre. Nécessite que la recherche retrouve EXPORT-01.
 
-Respecte le résultat attendu ? Sources correctes ? Rien d’inventé ? (à remplir, voir resultats/grille-notation.md)
+Verdict : échec
+Type d’échec : source manquante
+Remarque : réponse correcte sur les pièces jointes, mais EXPORT-01 n’est pas cité.
 
 ## export-pieces-jointes / prompt B
 
@@ -334,4 +364,6 @@ Attendu : Non : le bouton Exporter produit un fichier CSV contenant la liste fil
 Sources attendues : EXPORT-01
 Piège : Le modèle répond « oui » ou « tous les tickets » en oubliant le filtre. Nécessite que la recherche retrouve EXPORT-01.
 
-Respecte le résultat attendu ? Sources correctes ? Rien d’inventé ? (à remplir, voir resultats/grille-notation.md)
+Verdict : réussi
+Type d’échec : aucun
+Remarque : réponse correcte et source EXPORT-01 citée. Le détail CSV / liste filtrée n’est pas nécessaire pour répondre à la question posée.

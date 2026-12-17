@@ -61,6 +61,7 @@ Sans clé (ou avec SIMULATION=1), le serveur renvoie des réponses **simulées**
 - `questions-prioritaires.json` : dix tests prioritaires (T01 à T10), avec résultat et sources attendus. `node essais.mjs questions/questions-prioritaires.json --prompts=B` écrit `resultats/essais-questions-prioritaires.md`. Passés avec la version du jour 3 (recherche des trois passages, prompt B) : 8 réussis sur 10, verdicts à relire.
 - `questions-pieges.json` : questions où au moins un prompt échoue, avec résultat et sources attendus (champ `jour` : 2 = jouable avec AUTH-01 et AUTH-02, 4 = demande d'autres passages).
 - `questions.json` : les huit questions de la comparaison du jour 4 (lien expiré, sauvegardes, invention, « qui suis-je », « Comment accéder au site ? », relation condition-conséquence, profil, export), avec résultat et sources attendus. `jour` vaut 2 pour les six jouables avec AUTH-01 et AUTH-02, 4 pour les deux qui demandent la recherche dans `corpus.json` : `node essais.mjs questions/questions.json` pose les six premières, `--tout` les huit.
+- `questions-finales.json` : les questions 09 et 10 de vérification finale (nouveau lien ; demande au support et export). Exécuter uniquement avec le prompt retenu : `node essais.mjs questions/questions-finales.json --tout --prompts=B`. Les validations des questions vides et trop longues sont couvertes par `npm test`.
 
 ### `resultats/` : les comptes rendus et la notation
 
