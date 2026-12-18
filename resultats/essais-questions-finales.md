@@ -71,3 +71,14 @@ Ces requêtes ont été envoyées à la route HTTP locale. Elles ont été rejet
 - Tokens : non disponibles (aucun appel API)
 - Verdict : réussi
 - Remarque : la limite est vérifiée après le retrait des espaces aux extrémités.
+
+## Relance du 18 décembre 2026 (recherche actuelle, seuil 0,80, prompt B)
+
+Les deux questions ont été reposées une fois, sans modifier les prompts. Réponses brutes : `essais-questions-finales-relance.json`.
+
+| Question | Passages (score) | Verdict | Remarque |
+|---|---|---|---|
+| 09 nouveau lien | AUTH-02 (0,870), AUTH-01 (0,857), PRIORITE-01 (0,818) | Réussi | Annonce l'ancien lien invalide, cite AUTH-01. |
+| 10 support + export | EXPORT-01 (0,861), ACCES-01 (0,837), TICKETS-01 (0,827) | Échec — source manquante | `SUPPORT-01` n'est toujours pas retrouvé : la réponse dit que la documentation ne dit rien sur le support. L'export est correct et sourcé. Aucun invention, mais la partie « support » est omise à tort. |
+
+Même résultat qu'à la première série : le défaut vient de la recherche, pas du prompt. Un seul appel par question.

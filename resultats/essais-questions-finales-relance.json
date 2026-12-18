@@ -1,0 +1,100 @@
+{
+  "date": "2026-12-18T08:27:05.733Z",
+  "simulation": false,
+  "resultats": [
+    {
+      "essai": "nouveau-lien",
+      "question": "J’ai demandé un nouveau lien de réinitialisation. L’ancien fonctionne-t-il encore ?",
+      "reponse": "Non, l’ancien lien n’est plus valide. En créant un nouveau lien de réinitialisation, le lien précédent est invalidé. En outre, un lien de réinitialisation expire automatiquement après 30 minutes. Sources : AUTH-01.",
+      "prompt": "B",
+      "modele": "openai/gpt-oss-20b",
+      "simulee": false,
+      "passages": [
+        {
+          "id": "AUTH-02",
+          "titre": "Lien invalide",
+          "version": 1,
+          "texte": "Si le lien a expiré ou a déjà été utilisé, demandez un nouveau lien depuis la page de connexion. Le message affiché est « Ce lien n’est plus valide ».",
+          "score": 0.8700902680651073
+        },
+        {
+          "id": "AUTH-01",
+          "titre": "Durée du lien",
+          "version": 1,
+          "texte": "Un lien de réinitialisation du mot de passe expire après 30 minutes. La création d’un nouveau lien invalide le lien précédent.",
+          "score": 0.8568824645754551
+        },
+        {
+          "id": "PRIORITE-01",
+          "titre": "Confirmer une priorité",
+          "version": 1,
+          "texte": "La priorité proposée peut être modifiée par l’utilisateur. Aucune action automatique n’est déclenchée avant sa confirmation.",
+          "score": 0.8175584978844417
+        }
+      ],
+      "index": {
+        "modele": "Xenova/multilingual-e5-small",
+        "versionCorpus": "f3f211b9f209"
+      },
+      "citations": {
+        "citees": [
+          "AUTH-01"
+        ],
+        "inconnues": []
+      },
+      "duree_ms": 2168,
+      "tokens": {
+        "entree": 357,
+        "sortie": 179,
+        "total": 536
+      }
+    },
+    {
+      "essai": "support-export",
+      "question": "Que dois-je fournir au support et comment exporter les tickets ?",
+      "reponse": "Je ne trouve aucune information dans les passages fournis concernant ce que vous devez fournir au support. La documentation ne permet pas de répondre à cette partie de la question.\n\nPour exporter les tickets, vous pouvez utiliser le bouton **Exporter**. Ce bouton génère un fichier CSV contenant la liste filtrée des tickets. Les pièces jointes ne sont pas incluses dans l’export.  \nSources : EXPORT-01.",
+      "prompt": "B",
+      "modele": "openai/gpt-oss-20b",
+      "simulee": false,
+      "passages": [
+        {
+          "id": "EXPORT-01",
+          "titre": "Exporter la liste",
+          "version": 1,
+          "texte": "Le bouton Exporter produit un fichier CSV contenant la liste filtrée des tickets. L’export ne contient pas les pièces jointes.",
+          "score": 0.8611461988584802
+        },
+        {
+          "id": "ACCES-01",
+          "titre": "Droits de lecture",
+          "version": 1,
+          "texte": "Un utilisateur voit uniquement les tickets de son équipe. Seul un administrateur peut modifier l’équipe associée à un compte.",
+          "score": 0.8365908566127732
+        },
+        {
+          "id": "TICKETS-01",
+          "titre": "Rechercher un ticket",
+          "version": 1,
+          "texte": "La liste affiche 20 tickets par page. La recherche porte sur le titre ou l’identifiant du ticket.",
+          "score": 0.8273314642835264
+        }
+      ],
+      "index": {
+        "modele": "Xenova/multilingual-e5-small",
+        "versionCorpus": "f3f211b9f209"
+      },
+      "citations": {
+        "citees": [
+          "EXPORT-01"
+        ],
+        "inconnues": []
+      },
+      "duree_ms": 560,
+      "tokens": {
+        "entree": 337,
+        "sortie": 187,
+        "total": 524
+      }
+    }
+  ]
+}
