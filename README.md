@@ -131,8 +131,8 @@ Seuls les essais lancés par `essais.mjs` passent par l'API avec un compte rendu
 
 ### Trois limites constatées
 
-1. **La recherche peut manquer un passage nécessaire.** Sur la question support + export, `SUPPORT-01` n’a pas été retrouvé : la réponse a omis les informations de signalement.
-2. **Le score de similarité n’est pas une mesure de justesse.** Le seuil provisoire de 0,80 peut laisser passer des passages sans rapport ou écarter un passage utile.
+1. **La recherche peut manquer un passage nécessaire.** Sur la question support + export, `SUPPORT-01` n’a pas été retrouvé : la réponse a omis les informations de signalement. Scores relevés le 18 décembre 2026, sans seuil : `SUPPORT-01` obtient 0,796 et se classe 6ᵉ sur 8 (derrière EXPORT-01 0,861, ACCES-01 0,837 et TICKETS-01 0,827). Retirer le seuil ne suffirait donc pas, car il resterait hors des trois premiers ; l'abaisser à 0,79 le laisserait aussi hors des trois, et ferait passer des passages sans rapport. La question mêle deux sujets et un seul bloc de trois passages ne peut pas les porter tous les deux. Sans la partie export, « Que dois-je fournir au support ? » classe `SUPPORT-01` 2ᵉ (0,818), et « Je n'ai pas de message d'erreur, puis-je signaler un bug ? » le classe 1ᵉʳ (0,834).
+2. **Le score de similarité n’est pas une mesure de justesse.** Le seuil provisoire de 0,80 peut laisser passer des passages sans rapport ou écarter un passage utile. Les questions hors sujet reçoivent des scores proches de ceux des bonnes questions : « Comment puis-je accéder au site ? » donne 0,853 à AUTH-02, alors que les bonnes réponses vont de 0,83 à 0,90 ; « Combien de jours les sauvegardes sont-elles conservées ? » reste à 0,785 au plus et « qui suis-je » à 0,784, donc sous le seuil.
 3. **Une citation ne garantit pas une réponse correcte ni stable.** Le modèle peut ajouter des détails ou changer une réponse d’un appel à l’autre ; les essais observés ne sont qu’un appel par question.
 
 **Mesures**
