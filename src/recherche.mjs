@@ -6,7 +6,6 @@ import { pathToFileURL } from "node:url"
 import { MODELE, calculerVecteur } from "./embeddings.mjs"
 
 export const NOMBRE_PASSAGES = 3
-export const SEUIL_MINIMUM = 0.8
 
 // Similarité cosinus : somme(a[i] * b[i]) / (racine(somme(a[i]²)) * racine(somme(b[i]²)))
 export function score(a, b) {
@@ -49,7 +48,6 @@ export function classerPassages(vecteurQuestion, passages, nombre = NOMBRE_PASSA
       score: score(vecteurQuestion, vecteur)
     }))
     .sort((a, b) => b.score - a.score)
-    .filter((passage) => passage.score >= SEUIL_MINIMUM)
     .slice(0, nombre)
 
   return classes
@@ -157,10 +155,6 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     process.exit(1)
   }
   const { passages } = await rechercher(question)
-  if (passages.length === 0) {
-    const seuil = SEUIL_MINIMUM.toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })
-    console.log(`Aucun passage n’a atteint le seuil de fiabilité (${seuil}).`)
-  }
   for (const p of passages) {
     console.log(`${p.score.toFixed(3)}  ${p.id}  ${p.titre}`)
   }
