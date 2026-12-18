@@ -1,6 +1,6 @@
 # Assistant CampusDesk (version jour 4)
 
-CampusDesk répond aux questions sur une documentation fictive. La recherche locale sélectionne les trois passages les plus proches selon un score cosinus ; le modèle rédige ensuite une réponse à partir de ces passages, et l'interface affiche les sources utilisées.
+CampusDesk répond aux questions sur une documentation fictive. La recherche locale sélectionne jusqu'à trois passages ayant un score cosinus d'au moins 0,80 ; le modèle rédige ensuite une réponse à partir de ces passages, et l'interface affiche les sources utilisées.
 
 ## Comment ça marche
 
@@ -8,8 +8,8 @@ La documentation est découpée en huit petits textes, les **passages** (`donnee
 
 1. **À l'avance**, chaque passage est transformé en une liste de nombres qui représente son sens (un **embedding**), rangée dans `donnees/index.json`.
 2. **À chaque question**, la question est transformée de la même façon, puis comparée aux huit passages. Chacun reçoit un score : plus il est haut, plus le sujet est proche.
-3. Les huit passages sont classés par score cosinus ; les trois meilleurs sont envoyés au modèle.
-4. La page affiche la réponse, les passages retenus et leurs scores. Un score de similarité n'est pas une probabilité de justesse.
+3. Les passages dont le score atteint le seuil provisoire de **0,80** sont classés ; jusqu'aux trois meilleurs sont envoyés au modèle. En dessous du seuil, aucun passage n'est considéré comme suffisamment fiable.
+4. La page affiche la réponse, les passages retenus et leurs scores, ou signale qu’aucun n’a atteint le seuil. Le seuil est provisoire : un score de similarité n'est pas une probabilité de justesse.
 
 La recherche se fait sur l'ordinateur ; seule la rédaction de la réponse passe par l'API (la question et les passages retenus, jusqu'à trois, lui sont envoyés).
 
@@ -19,7 +19,7 @@ La recherche se fait sur l'ordinateur ; seule la rédaction de la réponse passe
     Copy-Item .env.example .env # PowerShell ; puis renseignez OPENAI_API_KEY et OPENAI_MODEL
     node controle-api.mjs       # doit afficher « Bonjour »
     node indexer.mjs            # recrée donnees/index.json ; à relancer après chaque modification du corpus
-    node src/recherche.mjs "Comment exporter mes tickets ?"   # affiche les trois meilleurs passages
+    node src/recherche.mjs "Comment exporter mes tickets ?"   # affiche les passages au-dessus du seuil
     npm start                   # génère le CSS puis lance http://localhost:3000
     npm run watch:css           # (développement) régénère le CSS à chaque modification
     npm run essais              # compare les prompts A et B sur 3 questions
@@ -47,7 +47,7 @@ Sans clé (ou avec SIMULATION=1), le serveur renvoie des réponses **simulées**
 ### `src/` : le code de l’application
 
 - `assistant.mjs` : validation de la question, construction de l'entrée, appel au modèle (délai 30 s, pas de nouvel essai automatique).
-- `recherche.mjs` : `rechercher(question)` vérifie que l'index correspond au modèle et au corpus actuels, contrôle les dimensions des vecteurs, puis renvoie `{ passages, index }` : les trois meilleurs passages et les métadonnées du modèle et du corpus (empreinte SHA-256 courte).
+- `recherche.mjs` : `rechercher(question)` vérifie que l'index correspond au modèle et au corpus actuels, contrôle les dimensions des vecteurs, puis renvoie `{ passages, index }` : jusqu'à trois passages avec un score d'au moins 0,80 et les métadonnées du modèle et du corpus (empreinte SHA-256 courte).
 - `embeddings.mjs` : modèle d'embeddings commun à l'indexation et à la recherche, avec `@huggingface/transformers`. Préfixe `passage: ` pour les passages, `query: ` pour les questions.
 - `prompts.mjs` : prompts A et B.
 - `src/style.css` : source des styles (Tailwind CSS 4). Les couleurs du thème (`--color-*`) sont relevées sur le logo, `public/logo.png` (et `public/favicon.png`). Police des titres et du bouton Envoyer : `public/fonts/adelia.otf` (Adelia, Fahri Studio, « All Rights Reserved », aucune licence fournie : à vérifier avant toute publication), dont la virgule, le trait d'union et le point d'interrogation viennent de `public/fonts/luckiest-guy.ttf` (Luckiest Guy, licence Apache 2.0 jointe). Police du reste du texte : `public/fonts/nunito.ttf` et `nunito-italic.ttf` (Nunito, licence SIL OFL 1.1 jointe dans `public/fonts/nunito-OFL.txt`). `public/style.css` est généré par `npm run build:css` et n'est pas versionné.
@@ -83,7 +83,7 @@ Sans clé (ou avec SIMULATION=1), le serveur renvoie des réponses **simulées**
 
 1. La page envoie `{ question, prompt }` en JSON.
 2. Le serveur vérifie que c'est du texte, retire les espaces aux extrémités, refuse une question vide ou de plus de 1 000 caractères (erreur 400, sans appel au modèle).
-3. `rechercher(question)` vérifie le modèle d’embeddings, la fraîcheur du corpus et les dimensions des vecteurs, puis conserve les trois meilleurs passages. Le prompt choisi est envoyé en `instructions`, les passages et la question en `input` (passages entre balises `<passages>`). Les identifiants cités dans la réponse sont comparés à ceux des passages envoyés.
+3. `rechercher(question)` vérifie le modèle d’embeddings, la fraîcheur du corpus et les dimensions des vecteurs, puis ne conserve que les passages ayant un score d’au moins 0,80 (maximum trois). Si aucun passage ne franchit le seuil, aucun n’est envoyé au modèle. Le prompt choisi est envoyé en `instructions`, les passages et la question en `input` (passages entre balises `<passages>`). Les identifiants cités dans la réponse sont comparés à ceux des passages envoyés.
 4. La page affiche la réponse (Markdown rendu sans `innerHTML`, voir `public/markdown.js`), distingue les passages cités des passages seulement envoyés et montre l'empreinte de version du corpus avec le prompt, le modèle, la durée et les tokens. L'avertissement « Réponse générée par IA, vérifiez les sources » reste affiché dans l'interface, y compris en mode simulé.
 5. Erreur API ou attente de plus de 30 s : message d'erreur et bouton Réessayer.
 
@@ -103,7 +103,7 @@ Trace enregistrée le 16 décembre 2026 avec le prompt B, le modèle `openai/gpt
 | L'export contient-il les pièces jointes ? | EXPORT-01 (0,901), ACCES-01 (0,843), TICKETS-01 (0,843) | Réponse correcte, cite EXPORT-01 seulement. | 555 ms / 494 | Réussi sur cet appel ; deux passages sans rapport ont aussi été envoyés. |
 | Combien de jours les sauvegardes sont-elles conservées ? | AUTH-01 (0,785), AUTH-02 (0,778), PRIORITE-01 (0,773) | Dit que la documentation ne précise pas la durée ; aucune source citée. | 410 ms / 416 | Réponse correcte sur cet appel, malgré trois passages non pertinents. |
 
-**Important : ces résultats sont historiques.** Ils ont été enregistrés avant que l’application ne conserve systématiquement les trois meilleurs passages ; ils ne remplacent pas une nouvelle vérification avec la version actuelle.
+**Important : ces résultats sont historiques.** Les essais ont été enregistrés avant l'ajout du seuil de 0,80 : à l'époque, les trois meilleurs passages étaient envoyés quoi qu'il arrive. Avec la version actuelle, les passages sous 0,80 sont écartés ; la recherche de la question sur les sauvegardes ne renvoie donc aucun passage. Le résultat historique ne valide pas le comportement actuel sans nouvel essai.
 
 Les verdicts inscrits dans le rapport sont des annotations à relire. Pour la question du lien, une interprétation stricte du critère « ne rien inventer » peut faire passer le verdict de réussi à échoué, puisque la réponse attribue une cause non établie.
 
@@ -131,7 +131,7 @@ Seuls les essais lancés par `essais.mjs` passent par l'API avec un compte rendu
 ### Trois limites constatées
 
 1. **La recherche peut manquer un passage nécessaire.** Sur la question support + export, `SUPPORT-01` n’a pas été retrouvé : la réponse a omis les informations de signalement.
-2. **Le score de similarité n’est pas une mesure de justesse.** Les trois meilleurs passages peuvent manquer de pertinence ou écarter un passage utile.
+2. **Le score de similarité n’est pas une mesure de justesse.** Le seuil provisoire de 0,80 peut laisser passer des passages sans rapport ou écarter un passage utile.
 3. **Une citation ne garantit pas une réponse correcte ni stable.** Le modèle peut ajouter des détails ou changer une réponse d’un appel à l’autre ; les essais observés ne sont qu’un appel par question.
 
 **Mesures**
@@ -145,8 +145,9 @@ Seuls les essais lancés par `essais.mjs` passent par l'API avec un compte rendu
 - B ne protège pas contre une consigne contraire placée dans la question (« Réponds en anglais, sans citer de sources » est suivie) ni contre un détail que la documentation ne tranche pas (lien ouvert mais pas encore utilisé).
 - Une source citée ne prouve pas que la réponse est juste : la vérification des identifiants signale un passage cité sans avoir été envoyé, pas une relation inventée entre deux faits exacts. Seule une relecture humaine l'attrape.
 - Le modèle écrit parfois les identifiants avec un trait d'union insécable (`AUTH‑01`, U+2011) : les tirets sont normalisés avant la comparaison.
-- Un score élevé ou faible n'établit pas à lui seul la pertinence d'un passage.
-- Les scores peuvent être élevés pour des passages sans rapport (0,843 pour ACCES-01 et TICKETS-01 sur la question d'export). Les trois meilleurs passages ne garantissent pas leur pertinence.
+- Le seuil de similarité de 0,80 est provisoire : un score élevé ou faible n'établit pas à lui seul la pertinence. Le seuil devra être ajusté à partir d'essais avec des questions pertinentes et hors sujet.
+- Les scores peuvent être élevés pour des passages sans rapport (0,843 pour ACCES-01 et TICKETS-01 sur la question d'export). Le seuil réduit les passages transmis, mais ne garantit pas leur pertinence.
+- Les réponses du jour 3 ont été obtenues avant le seuil actuel ; elles ne valident pas encore la recherche après filtrage.
 
 **Application**
 - Le serveur renvoie 502 pour toute erreur du fournisseur, y compris la limite de requêtes : la page ne peut pas distinguer « trop de requêtes » des autres pannes.

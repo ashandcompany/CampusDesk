@@ -116,7 +116,7 @@ function creer(balise, classes, texte) {
 function afficherSources(zone, passages, citations) {
   zone.replaceChildren(creer("p", "font-semibold", passages.length
     ? "Passages envoyés au modèle"
-    : "Aucun passage n’a été retrouvé."))
+    : "Aucun passage n’a atteint le seuil de fiabilité (0,80)."))
   for (const passage of passages) {
     const bloc = creer("details", "rounded-2xl border border-sarcelle/15 bg-white px-3 py-1.5")
     const score = passage.score.toLocaleString("fr-FR", { minimumFractionDigits: 3, maximumFractionDigits: 3 })

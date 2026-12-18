@@ -5,7 +5,8 @@ import {
   score,
   classerPassages,
   validerIndex,
-  chargerIndex
+  chargerIndex,
+  SEUIL_MINIMUM
 } from "../src/recherche.mjs"
 
 test("score : même direction, angle droit, sens opposé", () => {
@@ -25,7 +26,7 @@ test("score : refuse les vecteurs contenant NaN ou Infinity", () => {
   assert.throws(() => score([Infinity, 1], [1, 1]), /non numérique/)
 })
 
-test("classerPassages : retourne au plus trois passages dans l'ordre", () => {
+test("classerPassages : retourne au plus trois passages au seuil, dans l'ordre", () => {
   const passages = [
     { id: "A", vecteur: [1, 0] },
     { id: "B", vecteur: [0, 1] },
@@ -33,7 +34,7 @@ test("classerPassages : retourne au plus trois passages dans l'ordre", () => {
     { id: "D", vecteur: [-1, 0] }
   ]
   const classes = classerPassages([1, 0], passages)
-  assert.deepEqual(classes.map((p) => p.id), ["A", "C", "B"])
+  assert.deepEqual(classes.map((p) => p.id), ["A", "C"])
   assert.equal("vecteur" in classes[0], false)
   assert.ok(classes.every((p) => typeof p.score === "number"))
 })
@@ -53,6 +54,24 @@ test("classerPassages : accepte un nombre demandé et refuse une taille incohér
 test("classerPassages : vérifie le vecteur de la question et le nombre demandé", () => {
   assert.throws(() => classerPassages([], [{ id: "A", vecteur: [1] }]), /absent ou vide/)
   assert.throws(() => classerPassages([1], [{ id: "A", vecteur: [1] }], 1.5), /entier positif/)
+})
+
+test("classerPassages : ne retourne rien sous le seuil et garde un passage au seuil", () => {
+  assert.equal(SEUIL_MINIMUM, 0.8)
+  assert.deepEqual(classerPassages([1, 0], [
+    { id: "A", vecteur: [0.6, 0.8] }
+  ]), [])
+  assert.deepEqual(classerPassages([1, 0], [
+    { id: "A", vecteur: [0.8, 0.6] }
+  ]).map((p) => p.id), ["A"])
+})
+
+test("classerPassages : retire les passages individuellement sous le seuil", () => {
+  const classes = classerPassages([1, 0], [
+    { id: "fiable", vecteur: [0.9, Math.sqrt(1 - 0.9 ** 2)] },
+    { id: "insuffisant", vecteur: [0.79, Math.sqrt(1 - 0.79 ** 2)] }
+  ])
+  assert.deepEqual(classes.map((p) => p.id), ["fiable"])
 })
 
 const CORPUS = [
