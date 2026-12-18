@@ -65,7 +65,7 @@ export function diagnostiquer(err) {
 export const app = creerApp()
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const PORT = process.env.PORT || 3000
+  const PORT = process.env.PORT || 3001
   app.listen(PORT, () => {
     console.log(`CampusDesk : http://localhost:${PORT}`)
     if (SIMULATION) console.log("Mode simulé : aucune requête ne sera envoyée à l’API.")

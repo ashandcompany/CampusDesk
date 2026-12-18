@@ -20,7 +20,7 @@ La recherche se fait sur l'ordinateur ; seule la rédaction de la réponse passe
     node controle-api.mjs       # doit afficher « Bonjour »
     node indexer.mjs            # recrée donnees/index.json ; à relancer après chaque modification du corpus
     node src/recherche.mjs "Comment exporter mes tickets ?"   # affiche les passages au-dessus du seuil
-    npm start                   # génère le CSS puis lance http://localhost:3000
+    npm start                   # génère le CSS puis lance http://localhost:3001
     npm run watch:css           # (développement) régénère le CSS à chaque modification
     npm run essais              # compare les prompts A et B sur 3 questions
     node essais.mjs questions/questions-pieges.json   # idem sur les questions pièges (voir « Essais »)
